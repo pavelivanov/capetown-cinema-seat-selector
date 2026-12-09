@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cape Town Cinema Seat Selector · Ster-Kinekor</title>
+<style>
+  :root {
+    --bg: #0d0f13; --panel: #151922; --panel2: #1b202b; --line: #262c38;
+    --text: #e8ebf1; --muted: #8a93a6; --accent: #f5b942; --good: #3ddc84; --good-dim: #1f6b45;
+    --seat-taken: #262b36; --seat-free: #4a5366; --seat-free-hi: #8797b3;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+  header { padding: 20px 28px 8px; display: flex; align-items: baseline; gap: 14px; }
+  header h1 { margin: 0; font-size: 20px; letter-spacing: .2px; }
+  header span { color: var(--muted); }
+  main { padding: 0 28px 60px; }
+  .controls { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; }
+  label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  input[type=date], input[type=time] { color-scheme: dark; }
+  input[type=number], input[type=text], input[type=date], input[type=time], select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; font: inherit; }
+  input[type=number] { width: 70px; }
+  input.movie { width: 330px; }
+  .check { display: flex; align-items: center; gap: 6px; color: var(--text); font-size: 13px; cursor: pointer; user-select: none; }
+  button { background: var(--accent); color: #1a1407; border: 0; border-radius: 8px; padding: 9px 18px; font-weight: 700; font: inherit; font-weight: 700; cursor: pointer; }
+  button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); font-weight: 500; padding: 5px 10px; }
+  button:disabled { opacity: .5; cursor: default; }
+  .cinemas { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1px solid var(--line); background: var(--panel2); border-radius: 999px; padding: 4px 10px; cursor: pointer; font-size: 12.5px; color: var(--muted); user-select: none; }
+  .chip.on { border-color: var(--accent); color: var(--text); background: #2a2414; }
+  .chip small { color: var(--accent); margin-left: 4px; font-size: 10.5px; }
+  .progress { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  .progress > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  .status { color: var(--muted); font-size: 12.5px; }
+  .hint { color: var(--muted); font-size: 12px; }
+
+  .overview { margin: 22px 0 8px; display: grid; gap: 6px; }
+  .ov-day { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: start; }
+  .ov-day b { font-weight: 600; padding-top: 3px; }
+  .ov-times { display: flex; flex-wrap: wrap; gap: 5px; }
+  .pill { font-size: 12px; padding: 3px 8px; border-radius: 6px; background: var(--panel2); color: #5d6577; border: 1px solid var(--line); cursor: default; white-space: nowrap; }
+  .pill.ok { background: var(--good-dim); color: #d8ffe9; border-color: #2c8a5b; cursor: pointer; }
+  .pill.ok:hover { background: #26845a; }
+  .pill.pending { color: var(--muted); border-style: dashed; }
+
+  h2.day { margin: 30px 0 10px; font-size: 16px; display: flex; gap: 10px; align-items: baseline; }
+  h2.day span { color: var(--muted); font-weight: 400; font-size: 13px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; scroll-margin-top: 16px; }
+  .card.flash { outline: 2px solid var(--accent); }
+  .card-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .card-h .t { font-size: 22px; font-weight: 700; }
+  .card-h .loc { color: var(--muted); text-align: right; font-size: 12.5px; }
+  .tags { display: flex; gap: 5px; }
+  .tag { font-size: 10.5px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); }
+  .tag.imax { border-color: #3b82f6; color: #93c5fd; }
+  .tag.prestige { border-color: #b98a3e; color: #f1cf8f; }
+  .pill i.hb { font-style: normal; font-size: 10.5px; opacity: .85; }
+  .best { font-size: 13px; }
+  .best b { color: var(--good); }
+  .alts { font-size: 12px; color: var(--muted); }
+  .card a { color: var(--accent); text-decoration: none; font-size: 13px; font-weight: 600; }
+  .card a:hover { text-decoration: underline; }
+  .card-f { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .age { font-size: 11.5px; color: var(--muted); }
+  .age.stale { color: var(--accent); }
+  #cacheStats { margin-left: auto; font-size: 12px; color: var(--muted); }
+  #cacheStats.paused { color: #ff7a7a; }
+  svg.hall { width: 100%; height: auto; background: #10131a; border-radius: 8px; }
+  .misses { margin-top: 10px; color: var(--muted); font-size: 12.5px; }
+  .misses .pill { margin: 2px; display: inline-block; }
+  .empty { color: var(--muted); padding: 30px 0; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); align-items: center; }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎬 Cape Town Cinema Seat Selector</h1>
+  <span>все дни и сеансы Ster-Kinekor с хорошими местами</span>
+  <span id="cacheStats"></span>
+</header>
+<main>
+  <div class="controls">
+    <div class="row">
+      <label class="f">Фильм (ссылка или ID)
+        <input class="movie" id="movie" type="text" list="movies" value="https://www.sterkinekor.com/f/dune-part-three/713">
+        <datalist id="movies"></datalist>
+      </label>
+      <label class="f">Мест подряд <input id="seats" type="number" min="1" max="10" value="4"></label>
+      <label class="f">Ряд от <input id="rowFrom" type="number" min="1" max="40" value="6"></label>
+      <label class="f">Ряд до <input id="rowTo" type="number" min="1" max="40" value="8"></label>
+      <label class="f">Сдвиг от центра, мест ± <input id="tol" type="number" min="0" max="15" value="3"></label>
+      <label class="f">Считать ряды
+        <select id="rowMode"><option value="screen">от экрана</option><option value="back">от задней стены</option></select>
+      </label>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label class="check"><input type="checkbox" id="wheel"> места для колясок</label>
+        <label class="check"><input type="checkbox" id="onlyOk" checked> только с вариантами</label>
+      </div>
+      <button id="go">Искать</button>
+    </div>
+    <div class="row">
+      <label class="f">Тип зала
+        <select id="format"><option value="">любой</option></select>
+      </label>
+      <label class="f">Даты с <input id="dateFrom" type="date"></label>
+      <label class="f">по <input id="dateTo" type="date"></label>
+      <label class="f">Начало с <input id="timeFrom" type="time"></label>
+      <label class="f">до <input id="timeTo" type="time"></label>
+      <span class="hint" style="padding-bottom:8px">Фильтры сокращают число загружаемых схем (каждая ~1 с на стороне сайта).</span>
+    </div>
+    <div>
+      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span class="hint" id="cinemaHint">Кинотеатры: загрузка…</span>
+        <span style="display:flex;gap:6px"><button class="ghost" id="selAll">все</button><button class="ghost" id="selImax">IMAX-залы</button><button class="ghost" id="selNone">сброс</button></span>
+      </div>
+      <div class="cinemas" id="cinemas"></div>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="row" style="justify-content:space-between">
+      <span class="status" id="status">Выберите кинотеатры и нажмите «Искать». Параметры мест можно менять после поиска — пересчёт мгновенный.</span>
+      <span class="legend">
+        <span><i style="background:var(--good)"></i>лучший блок</span>
+        <span><i style="background:transparent;outline:2px solid var(--good);outline-offset:-2px"></i>другие варианты</span>
+        <span><i style="background:var(--seat-free-hi)"></i>свободно</span>
+        <span><i style="background:var(--seat-taken)"></i>занято</span>
+      </span>
+    </div>
+  </div>
+
+  <div class="overview" id="overview"></div>
+  <div id="results"></div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const BASE = 'https://www.sterkinekor.com';
+const LS = 'seatfinder.v1'; // kept from the old name so saved settings survive
+const saved = JSON.parse(localStorage.getItem(LS) || '{}');
+
+let shows = [];          // streamed show objects (with seats)
+let expected = 0;
+let es = null;
+let availability = [];
+let selected = new Set(saved.cinemas || []);
+
+const FIELDS = ['seats', 'rowFrom', 'rowTo', 'tol', 'rowMode', 'movie', 'dateFrom', 'dateTo', 'timeFrom', 'timeTo'];
+for (const k of FIELDS) if (saved[k] != null) $(k).value = saved[k];
+for (const k of ['wheel', 'onlyOk']) if (saved[k] != null) $(k).checked = saved[k];
+
+function params() {
+  return {
+    n: Math.max(1, +$('seats').value || 1),
+    from: Math.max(1, +$('rowFrom').value || 1),
+    to: Math.max(1, +$('rowTo').value || 1),
+    tol: Math.max(0, +$('tol').value || 0),
+    mode: $('rowMode').value,
+    wheel: $('wheel').checked,
+    onlyOk: $('onlyOk').checked,
+  };
+}
+function persist() {
+  const p = { cinemas: [...selected], format: $('format').value };
+  for (const k of FIELDS) p[k] = $(k).value;
+  for (const k of ['wheel', 'onlyOk']) p[k] = $(k).checked;
+  localStorage.setItem(LS, JSON.stringify(p));
+}
+const movieId = () => (String($('movie').value).match(/(\d+)\s*\/?\s*(\?.*)?$/) || [])[1];
+
+// ---------- cinemas ----------
+async function loadMeta() {
+  const meta = await fetch('/api/meta').then((r) => r.json());
+  $('movies').innerHTML = meta.movies.map((m) => `<option value="${m.movieId}">${m.title}</option>`).join('');
+}
+let hallsComplete = true, hallsTimer = null;
+async function loadCinemas() {
+  const id = movieId();
+  if (!id) return;
+  clearTimeout(hallsTimer);
+  if (!availability.length) $('cinemaHint').textContent = 'Кинотеатры: загрузка…';
+  const r = await fetch('/api/availability?movieId=' + id).then((r) => r.json());
+  availability = r.cinemas;
+  hallsComplete = r.complete;
+  // hall types are being collected from real showtimes on the server — ask again shortly
+  if (!hallsComplete) hallsTimer = setTimeout(loadCinemas, 8000);
+  const valid = new Set(availability.map((l) => l.id));
+  selected = new Set([...selected].filter((x) => valid.has(x)));
+  // "2D"/"3D" is the projection and is on every show — the hall type is the rest (IMAX, CINE PRESTIGE…)
+  const halls = [...new Set(availability.flatMap((l) => l.halls))].sort();
+  const want = $('format').options.length > 1 ? $('format').value : saved.format; // keep choice across refreshes
+  $('format').innerHTML = '<option value="">любой</option><option value="regular">обычный зал</option>' +
+    halls.map((t) => `<option value="${t}">${t}</option>`).join('');
+  if (want === 'regular' || halls.includes(want)) $('format').value = want;
+  renderCinemas();
+}
+function renderCinemas() {
+  $('cinemaHint').textContent = availability.length
+    ? `Кинотеатры с этим фильмом (${availability.length}). Выбрано: ${selected.size}` +
+      (hallsComplete ? '' : ' · типы залов уточняются по расписанию…')
+    : 'Фильм не найден ни в одном кинотеатре';
+  $('cinemas').innerHTML = availability
+    .map((l) => `<span class="chip ${selected.has(l.id) ? 'on' : ''}" data-id="${l.id}">${l.title}${
+      l.halls.map((t) => `<small>${hallShort(t)}</small>`).join('')}</span>`)
+    .join('');
+}
+$('cinemas').onclick = (e) => {
+  const c = e.target.closest('.chip');
+  if (!c) return;
+  const id = +c.dataset.id;
+  selected.has(id) ? selected.delete(id) : selected.add(id);
+  renderCinemas(); persist();
+};
+$('selAll').onclick = () => { selected = new Set(availability.map((l) => l.id)); renderCinemas(); persist(); };
+$('selNone').onclick = () => { selected.clear(); renderCinemas(); persist(); };
+// selects the cinemas AND restricts to IMAX halls (V&A, say, also has CINE PRESTIGE and regular halls)
+$('selImax').onclick = () => {
+  selected = new Set(availability.filter((l) => l.halls.includes('IMAX')).map((l) => l.id));
+  $('format').value = 'IMAX';
+  renderCinemas(); persist();
+};
+$('movie').onchange = () => { persist(); loadCinemas(); };
+
+// ---------- seat analysis ----------
+// seat tuple: [x, y, w, h, row, col, state(0 free), wheelchair, id, linkedIds|0, loveSeat]
+const HALL_SHORT = { 'CINE PRESTIGE': 'Prestige', 'APEX CINEMA': 'APEX', NOUVEAU: 'Nouveau' };
+const hallShort = (h) => (h === 'regular' ? '' : h.split(' + ').map((x) => HALL_SHORT[x] || x).join('+'));
+
+function analyze(show, p) {
+  if (show._key === key(p)) return show._a;
+  const seats = show.seats.map(([x, y, w, h, row, col, st, wc, id, linked, love]) =>
+    ({ x, y, w, h, row: String(row), col, free: st === 0, wc: !!wc, id, linked: linked || null, love: !!love }));
+
+  // Physical rows = clusters by y with tolerance. Seats of one row are often off by 1–5 px
+  // (exact-y grouping split rows apart), and the site's row letters have typos
+  // (a seat "A4" placed inside row M, K/L swapped, lower-case "k"), so geometry wins over letters.
+  const byY = [...seats].sort((a, b) => a.y - b.y);
+  const clusters = [];
+  for (const st of byY) {
+    const c = clusters[clusters.length - 1];
+    if (c && st.y - c.y <= st.h * 0.5) c.seats.push(st);
+    else clusters.push({ y: st.y, h: st.h, seats: [st] });
+  }
+  for (const c of clusters) {
+    c.seats.sort((a, b) => a.x - b.x);
+    const votes = {};
+    for (const st of c.seats) votes[st.row.toUpperCase()] = (votes[st.row.toUpperCase()] || 0) + 1;
+    c.label = Object.entries(votes).sort((a, b) => b[1] - a[1])[0][0]; // majority letter
+    c.wcOnly = c.seats.every((st) => st.wc);
+  }
+  const rows = p.mode === 'back' ? [...clusters].reverse() : clusters;
+  // Numbering: a wheelchair-only strip isn't a row; two adjacent levels with the same letter
+  // (e.g. a wheelchair platform beside row L) count as one row.
+  let n = 0, prev = null;
+  for (const r of rows) {
+    if (r.wcOnly) { r.num = null; continue; }
+    if (r.label !== prev) { n++; prev = r.label; }
+    r.num = n;
+    for (const st of r.seats) st.num = n;
+  }
+
+  const diffs = [];
+  for (const r of rows) for (let i = 1; i < r.seats.length; i++) diffs.push(r.seats[i].x - r.seats[i - 1].x);
+  diffs.sort((a, b) => a - b);
+  const pitch = diffs[Math.floor(diffs.length / 2)] || 30;
+  const minX = Math.min(...seats.map((st) => st.x));
+  const maxX = Math.max(...seats.map((st) => st.x + st.w));
+  const center = (minX + maxX) / 2;
+
+  const matches = [];
+  const lo = Math.min(p.from, p.to), hi = Math.max(p.from, p.to);
+  for (const r of rows) {
+    if (r.num == null || r.num < lo || r.num > hi) continue;
+    const runs = [[r.seats[0]]]; // aisles break contiguity
+    for (let k = 1; k < r.seats.length; k++) {
+      if (r.seats[k].x - r.seats[k - 1].x > pitch * 1.5) runs.push([]);
+      runs[runs.length - 1].push(r.seats[k]);
+    }
+    for (const run of runs) {
+      for (let k = 0; k + p.n <= run.length; k++) {
+        const block = run.slice(k, k + p.n);
+        if (!block.every((st) => st.free && (p.wheel || !st.wc))) continue;
+        // linked seats (love seats) are sold as a pair — a block may not cut a pair in half
+        const ids = new Set(block.map((st) => st.id));
+        if (block.some((st) => st.linked && st.linked.some((id) => !ids.has(id)))) continue;
+        const bc = (block[0].x + block[block.length - 1].x + block[0].w) / 2;
+        const off = (bc - center) / pitch;
+        if (Math.abs(off) <= p.tol + 0.5 + 1e-6) matches.push({ num: r.num, row: r.label, block, off });
+      }
+    }
+  }
+  const mid = (lo + hi) / 2;
+  matches.sort((a, b) => Math.abs(a.off) - Math.abs(b.off) || Math.abs(a.num - mid) - Math.abs(b.num - mid));
+  const perRow = new Map();
+  for (const m of matches) if (!perRow.has(m.num)) perRow.set(m.num, m);
+  const a = { seats, rows, center, pitch, minX, maxX, matches, perRow: [...perRow.values()], lo, hi };
+  show._key = key(p); show._a = a;
+  return a;
+}
+const key = (p) => [p.n, p.from, p.to, p.tol, p.mode, p.wheel].join('|');
+
+const offLabel = (off) => {
+  const v = Math.round(off * 2) / 2;
+  if (Math.abs(v) <= 0.5) return 'центр';
+  return (v < 0 ? '← ' : '→ ') + Math.abs(v);
+};
+const seatRange = (m) => `${m.block[0].col}–${m.block[m.block.length - 1].col}`;
+
+function hallSvg(show, a) {
+  const { seats, minX, maxX } = a;
+  const maxY = Math.max(...seats.map((s) => s.y + s.h));
+  const minY = Math.min(...seats.map((s) => s.y));
+  const padX = 34, top = minY - 46;
+  const W = maxX - minX + padX * 2, H = maxY - top + 10;
+  const best = new Set(a.matches[0]?.block || []);
+  const any = new Set(a.matches.flatMap((m) => m.block));
+  const cx = (minX + maxX) / 2;
+  let out = `<svg class="hall" viewBox="${minX - padX} ${top} ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  out += `<path d="M ${minX + 20} ${top + 22} Q ${cx} ${top + 6} ${maxX - 20} ${top + 22}" stroke="#cfd6e4" stroke-width="3" fill="none" opacity=".7"/>`;
+  out += `<text x="${cx}" y="${top + 36}" fill="#6b7386" font-size="10" text-anchor="middle" letter-spacing="3">ЭКРАН</text>`;
+  // target band + row labels
+  a.rows.forEach((r) => {
+    const n = r.num, y = r.y, h = r.h;
+    const inBand = n != null && n >= a.lo && n <= a.hi;
+    if (inBand) out += `<rect x="${minX - padX + 2}" y="${y - 2}" width="${W - 4}" height="${h + 4}" rx="4" fill="#f5b942" opacity=".07"/>`;
+    const lbl = n == null ? '♿' : `${n}·${r.label}`;
+    out += `<text x="${minX - 6}" y="${y + h / 2 + 3.5}" font-size="9" text-anchor="end" fill="${inBand ? '#f5b942' : '#566074'}">${lbl}</text>`;
+  });
+  // love seats: draw a sofa base under each linked pair
+  const byId = new Map(seats.map((s) => [s.id, s]));
+  for (const s of seats) {
+    if (!s.love || !s.linked) continue;
+    const mate = byId.get(s.linked[0]);
+    if (!mate || mate.x < s.x) continue;
+    out += `<rect x="${s.x}" y="${s.y + s.h - 5}" width="${mate.x + mate.w - s.x}" height="4" rx="2" fill="#c9a46a" opacity=".55"/>`;
+  }
+  for (const s of seats) {
+    const inBand = s.num != null && s.num >= a.lo && s.num <= a.hi;
+    let fill = s.free ? (inBand ? 'var(--seat-free-hi)' : 'var(--seat-free)') : 'var(--seat-taken)';
+    let stroke = 'none';
+    if (best.has(s)) fill = 'var(--good)';
+    else if (any.has(s)) stroke = 'var(--good)';
+    out += `<rect x="${s.x + 2}" y="${s.y + 2}" width="${s.w - 4}" height="${s.h - 4}" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="2.5"><title>Ряд ${s.row}${s.num != null ? ` (${s.num}-й)` : ''}, место ${s.col}${s.wc ? ' ♿' : ''}${s.love ? ' · диван на двоих' : ''}${s.free ? '' : ' — занято'}</title></rect>`;
+    if (s.wc) out += `<text x="${s.x + s.w / 2}" y="${s.y + s.h / 2 + 4}" font-size="10" text-anchor="middle" fill="#10131a" pointer-events="none">♿</text>`;
+  }
+  return out + '</svg>';
+}
+
+// ---------- rendering ----------
+const fmtDay = (d) => new Date(d + 'T12:00:00').toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short' });
+let renderQueued = false;
+function scheduleRender() {
+  if (renderQueued) return;
+  renderQueued = true;
+  // full re-render of a few hundred SVG halls costs ~200 ms, so batch streamed updates
+  setTimeout(() => requestAnimationFrame(() => { renderQueued = false; render(); }), es ? 400 : 0);
+}
+
+function render() {
+  const p = params();
+  const byDay = new Map();
+  for (const s of shows) (byDay.get(s.date) || byDay.set(s.date, []).get(s.date)).push(s);
+  const days = [...byDay.keys()].sort();
+
+  // overview
+  // label a show so two halls of one cinema at the same time never look identical
+  const clash = new Map();
+  for (const s of shows) { const k = [s.date, s.time, s.locationId, s.hall].join('|'); clash.set(k, (clash.get(k) || 0) + 1); }
+  const label = (s, withLoc) => {
+    const parts = [s.time];
+    if (withLoc) parts.push(s.location);
+    const h = hallShort(s.hall);
+    if (h) parts.push(`<i class="hb">${h}</i>`);
+    if (clash.get([s.date, s.time, s.locationId, s.hall].join('|')) > 1) parts.push(s.screen);
+    return parts.join(' · ');
+  };
+  $('overview').innerHTML = days.map((d) => {
+    const pills = byDay.get(d).sort((a, b) => a.time.localeCompare(b.time)).map((s) => {
+      const loc = label(s, selected.size > 1).slice(s.time.length);
+      if (s.error) return `<span class="pill" title="${s.error}">${s.time}${loc} ⚠</span>`;
+      if (!s.seats) return `<span class="pill pending">${s.time}${loc} …</span>`;
+      const a = analyze(s, p);
+      return a.matches.length
+        ? `<span class="pill ok" data-go="${s.showId}" title="${a.matches.length} вариантов">${s.time}${loc} <b>✓</b></span>`
+        : `<span class="pill">${s.time}${loc}</span>`;
+    }).join('');
+    return `<div class="ov-day"><b>${fmtDay(d)}</b><div class="ov-times">${pills}</div></div>`;
+  }).join('');
+
+  // detail cards
+  let html = '';
+  for (const d of days) {
+    const list = byDay.get(d).filter((s) => s.seats).sort((a, b) => a.time.localeCompare(b.time) || a.location.localeCompare(b.location));
+    const ok = list.filter((s) => analyze(s, p).matches.length);
+    const miss = list.filter((s) => !analyze(s, p).matches.length);
+    const shown = p.onlyOk ? ok : list;
+    if (!shown.length && p.onlyOk) continue;
+    html += `<h2 class="day">${fmtDay(d)} <span>${ok.length} из ${list.length} сеансов с вариантами</span></h2><div class="grid">`;
+    for (const s of shown) html += card(s, analyze(s, p));
+    html += '</div>';
+    if (p.onlyOk && miss.length)
+      html += `<div class="misses">Нет мест: ${miss.map((s) => `<span class="pill">${label(s, true)}</span>`).join('')}</div>`;
+  }
+  if (!html && shows.length) html = `<div class="empty">Нет сеансов с ${p.n} местами подряд в рядах ${p.from}–${p.to} (±${p.tol} от центра). Попробуйте расширить сдвиг или ряды.</div>`;
+  $('results').innerHTML = html;
+}
+
+function card(s, a) {
+  const best = a.matches[0];
+  const tags = s.notes.map((n) => `<span class="tag ${n === 'IMAX' ? 'imax' : n === 'CINE PRESTIGE' ? 'prestige' : ''}">${n}</span>`).join('');
+  const bestTxt = best
+    ? `<div class="best">Лучшее: ряд <b>${best.num} (${best.row})</b>, места <b>${seatRange(best)}</b> · ${offLabel(best.off)}</div>
+       <div class="alts">${a.matches.length} вариант(ов) · по рядам: ${a.perRow.map((m) => `${m.num}/${m.row}: ${seatRange(m)} (${offLabel(m.off)})`).join(' · ')}</div>`
+    : `<div class="alts">Нет подходящих блоков</div>`;
+  return `<div class="card" id="c-${s.showId}">
+    <div class="card-h"><div><div class="t">${s.time}</div><div class="tags">${tags}</div></div>
+      <div class="loc">${s.location}<br>${s.screen || ''}${s.price ? ' · R' + s.price : ''}</div></div>
+    ${bestTxt}
+    ${hallSvg(s, a)}
+    <div class="card-f">
+      <a href="${BASE}/booking/seatmap/${s.showId}" target="_blank" rel="noopener">Открыть бронирование на сайте →</a>
+      ${s.fetchedAt ? `<span class="age ${s.stale ? 'stale' : ''}" title="${s.stale ? 'Из кэша, обновляется в фоне' : 'Схема зала загружена'}">схема: ${ago(s.fetchedAt)}</span>` : ''}
+    </div>
+  </div>`;
+}
+
+function ago(t) {
+  const m = Math.round((Date.now() - t) / 60000);
+  return m < 1 ? 'только что' : `${m} мин назад`;
+}
+
+// shared cache / upstream health, so it's visible how much load reaches the site
+async function refreshStats() {
+  try {
+    const st = await fetch('/api/stats').then((r) => r.json());
+    const el = $('cacheStats');
+    el.className = st.pausedForSec ? 'paused' : '';
+    el.textContent = st.pausedForSec
+      ? `Сайт попросил притормозить — пауза ${st.pausedForSec} с, показываю кэш`
+      : `Кэш: ${st.cacheEntries} записей · ${st.hitRate}% из кэша · запросов к сайту: ${st.upstream}` +
+        (st.queued ? ` · в очереди ${st.queued}` : '');
+  } catch {}
+}
+refreshStats();
+setInterval(refreshStats, 5000);
+
+$('overview').onclick = (e) => {
+  const el = e.target.closest('[data-go]');
+  if (!el) return;
+  const card = $('c-' + el.dataset.go);
+  if (!card) return;
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  card.classList.add('flash');
+  setTimeout(() => card.classList.remove('flash'), 1600);
+};
+
+for (const id of ['seats', 'rowFrom', 'rowTo', 'tol', 'rowMode', 'wheel', 'onlyOk'])
+  $(id).addEventListener('input', () => { persist(); scheduleRender(); });
+for (const id of ['format', 'dateFrom', 'dateTo', 'timeFrom', 'timeTo']) $(id).addEventListener('change', persist);
+
+// ---------- scan ----------
+$('go').onclick = () => {
+  const id = movieId();
+  if (!id) return alert('Не понял ID фильма');
+  if (!selected.size) return alert('Выберите хотя бы один кинотеатр');
+  persist();
+  if (es) es.close();
+  shows = []; expected = 0;
+  $('results').innerHTML = ''; $('overview').innerHTML = '';
+  $('bar').style.width = '0';
+  $('status').textContent = 'Собираю расписание…';
+  $('go').disabled = true;
+  const t0 = performance.now();
+  const q = new URLSearchParams({
+    movieId: id, locations: [...selected].join(','), hall: $('format').value,
+    dateFrom: $('dateFrom').value, dateTo: $('dateTo').value, timeFrom: $('timeFrom').value, timeTo: $('timeTo').value,
+  });
+  es = new EventSource('/api/scan?' + q);
+  es.addEventListener('shows', (e) => {
+    const d = JSON.parse(e.data);
+    expected = d.total; shows = d.shows;
+    $('status').textContent = `Найдено ${expected} сеансов, загружаю схемы залов…`;
+    if (!expected) finish('Сеансов по фильтрам не найдено');
+    scheduleRender();
+  });
+  es.addEventListener('show', (e) => {
+    const s = JSON.parse(e.data);
+    const i = shows.findIndex((x) => x.showId === s.showId);
+    i >= 0 ? (shows[i] = s) : shows.push(s);
+    scheduleRender();
+  });
+  es.addEventListener('progress', (e) => {
+    const { done, total } = JSON.parse(e.data);
+    $('bar').style.width = (100 * done / total) + '%';
+    $('status').textContent = `Схемы залов: ${done}/${total}`;
+  });
+  const finish = (msg) => { es.close(); es = null; $('go').disabled = false; $('status').textContent = msg; };
+  es.addEventListener('done', () => {
+    const p = params();
+    const ok = shows.filter((s) => s.seats && analyze(s, p).matches.length).length;
+    const stale = shows.filter((s) => s.stale).length;
+    finish(`Готово за ${((performance.now() - t0) / 1000).toFixed(1)} с: ${shows.length} сеансов, с вариантами — ${ok}.` +
+      (stale ? ` ${stale} схем из кэша старше 3 мин (обновляются в фоне).` : '') +
+      ' Места могут уйти — перед покупкой проверяйте на сайте.');
+    refreshStats();
+    $('bar').style.width = '100%';
+  });
+  es.addEventListener('fatal', (e) => finish('Ошибка: ' + JSON.parse(e.data).error));
+  es.onerror = () => { if (es) finish('Соединение прервано (или сервер занят другими поисками — попробуйте через минуту)'); };
+};
+
+loadMeta().catch(() => {});
+loadCinemas();
+</script>
+</body>
+</html>

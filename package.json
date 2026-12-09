@@ -1,0 +1,13 @@
+{
+  "name": "capetown-cinema-seat-selector",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Find good seats across all Ster-Kinekor showtimes, with a polite caching gateway",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
