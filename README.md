@@ -15,6 +15,8 @@ Live at **https://capetown-cinema-seat-selector.up.railway.app** (Railway projec
 - Every push to `main` deploys automatically (the Railway service is connected to this repo).
 - A volume is mounted at `/data` and `CACHE_DIR=/data`, so the upstream cache survives restarts and redeploys.
 - Health check: `GET /health`. Cache / upstream state: `GET /api/stats`.
+- `CANONICAL_HOST=capetown-cinema-seat-selector.up.railway.app`: any other host (e.g. the old
+  `seat-finder-production-18fb758f.up.railway.app`, still attached to the service) gets a 301 to it.
 
 ## Upstream endpoints used (all public, no auth)
 

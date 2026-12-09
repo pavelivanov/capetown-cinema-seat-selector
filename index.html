@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cape Town Cinema Seat Selector · Ster-Kinekor</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
   :root {
     --bg: #0d0f13; --panel: #151922; --panel2: #1b202b; --line: #262c38;
@@ -432,19 +433,29 @@ function ago(t) {
 }
 
 // shared cache / upstream health, so it's visible how much load reaches the site
+// polled every 5 s only while the tab is visible; after a failure, back off up to 2 min
+let statsTimer = null, statsDelay = 5000;
 async function refreshStats() {
+  clearTimeout(statsTimer);
+  if (document.hidden) return; // resumes on visibilitychange
   try {
-    const st = await fetch('/api/stats').then((r) => r.json());
+    const r = await fetch('/api/stats');
+    if (!r.ok) throw new Error(r.status);
+    const st = await r.json();
+    statsDelay = 5000;
     const el = $('cacheStats');
     el.className = st.pausedForSec ? 'paused' : '';
     el.textContent = st.pausedForSec
       ? `Сайт попросил притормозить — пауза ${st.pausedForSec} с, показываю кэш`
       : `Кэш: ${st.cacheEntries} записей · ${st.hitRate}% из кэша · запросов к сайту: ${st.upstream}` +
         (st.queued ? ` · в очереди ${st.queued}` : '');
-  } catch {}
+  } catch {
+    statsDelay = Math.min(statsDelay * 2, 120000);
+  }
+  statsTimer = setTimeout(refreshStats, statsDelay);
 }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshStats(); });
 refreshStats();
-setInterval(refreshStats, 5000);
 
 $('overview').onclick = (e) => {
   const el = e.target.closest('[data-go]');

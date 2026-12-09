@@ -11,6 +11,12 @@ const BASE = process.env.UPSTREAM || 'https://www.sterkinekor.com';
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36';
 const SCAN_WORKERS = 6; // per scan; the real cap on upstream load is the global queue below
 const MAX_SCANS = Number(process.env.MAX_SCANS || 8); // concurrent scans across all users
+// Old/extra domains 301 to this host so old links keep working (e.g. the pre-rename Railway URL)
+const CANONICAL_HOST = process.env.CANONICAL_HOST || '';
+const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#151922"/><g fill="#f5b942">${
+  [14, 27, 40].map((y, r) => [10, 22, 34, 46].map((x, c) =>
+    `<rect x="${x}" y="${y + 6}" width="9" height="9" rx="2" opacity="${r === 1 && (c === 1 || c === 2) ? 1 : 0.35}"/>`).join('')).join('')
+}</g><rect x="10" y="8" width="44" height="4" rx="2" fill="#cfd6e4"/></svg>`;
 
 const MIN = 60e3, HOUR = 60 * MIN;
 // fresh = served without asking the site; stale = may still be served while refreshing in background
@@ -235,6 +241,11 @@ const json = (res, data, code = 200) => {
 http
   .createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
+    const host = (req.headers['x-forwarded-host'] || req.headers.host || '').split(':')[0];
+    if (CANONICAL_HOST && host && host !== CANONICAL_HOST && url.pathname !== '/health') {
+      res.writeHead(301, { location: `https://${CANONICAL_HOST}${req.url}`, 'cache-control': 'max-age=3600' });
+      return res.end();
+    }
     try {
       if (url.pathname === '/') {
         res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
@@ -264,6 +275,10 @@ http
       }
       if (url.pathname === '/api/scan') return scan(req, res, url.searchParams);
       if (url.pathname === '/health') return json(res, { ok: true });
+      if (url.pathname === '/favicon.ico' || url.pathname === '/favicon.svg') {
+        res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400' });
+        return res.end(FAVICON);
+      }
       if (url.pathname === '/api/stats') return json(res, { ...up.snapshot(), activeScans: scans.size });
       res.writeHead(404).end('not found');
     } catch (e) {
