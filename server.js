@@ -150,7 +150,7 @@ async function scan(req, res, q) {
   const ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.socket.remoteAddress;
   // one scan per client: a new search cancels the previous one
   scans.get(ip)?.();
-  if (scans.size >= MAX_SCANS) return json(res, { error: 'Сервер занят другими поисками, попробуйте через минуту' }, 503);
+  if (scans.size >= MAX_SCANS) return json(res, { error: 'The server is busy with other searches, try again in a minute' }, 503);
 
   res.writeHead(200, {
     'content-type': 'text/event-stream',

@@ -36,7 +36,7 @@ shows only the shows where your seats are actually free.
 - **Share links** — every filter is in the URL. Copy the link and your friend sees the same search, already running.
 - **Works on a phone** — the layout stacks; tapping a show scrolls to its seat map.
 
-The interface is in Russian.
+English and Russian interface — switch with EN / RU in the header (English by default; `?lang=ru` in a link).
 
 <p align="center">
   <img src="docs/mobile.png" alt="The selected show on a phone: time, hall badges, best seats, variant chips and the seat map" width="300">

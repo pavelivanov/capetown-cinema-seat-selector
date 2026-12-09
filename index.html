@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -35,6 +35,16 @@
   .sub { color: var(--muted); font-size: 13px; }
   #cacheStats { color: var(--muted); font-size: 12px; }
   #cacheStats.paused { color: #FF8A7A; }
+  header .brand { flex: 1 1 auto; min-width: 0; }
+  @media (max-width: 760px) {
+    header .brand { flex-basis: calc(100% - 100px); align-items: flex-start; }
+    .lang { align-self: flex-start; }
+    #cacheStats { order: 3; width: 100%; }
+  }
+  .lang { display: inline-flex; padding: 2px; background: var(--field); border: 1px solid var(--field-line); border-radius: 8px; }
+  .lang button { height: 28px; min-width: 38px; padding: 0 8px; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+  .lang button:hover { color: var(--text); }
+  .lang button[aria-pressed="true"] { background: #252C37; color: var(--text); }
 
   .panel { background: var(--panel); border: 1px solid var(--panel-line); border-radius: 14px; }
   .search { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
@@ -173,80 +183,81 @@
 <header>
   <div class="brand">
     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F5B83D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M9 9h6M9 13h4"/></svg>
-    <div><h1>Cape Town Cinema Seat Selector</h1><span class="sub">лучшие места на все сеансы Ster-Kinekor</span></div>
+    <div><h1>Cape Town Cinema Seat Selector</h1><span class="sub" data-i18n="tagline"></span></div>
   </div>
   <div id="cacheStats"></div>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="ru" lang="ru">RU</button></div>
 </header>
 
-<section class="panel search" aria-label="Параметры поиска">
+<section class="panel search" data-i18n-aria="searchAria">
   <div class="fields">
     <div class="fld film">
-      <div class="lbl-row"><label for="movie" class="lbl">Фильм</label><span id="filmInfo" class="wait">загрузка…</span></div>
-      <input id="movie" class="ctl" list="movies" value="https://www.sterkinekor.com/f/dune-part-three/713" placeholder="Ссылка на фильм или его ID">
+      <div class="lbl-row"><label for="movie" class="lbl" data-i18n="film"></label><span id="filmInfo" class="wait"></span></div>
+      <input id="movie" class="ctl" list="movies" value="https://www.sterkinekor.com/f/dune-part-three/713" data-i18n-ph="filmPh">
       <datalist id="movies"></datalist>
     </div>
     <div class="fld">
-      <span class="lbl">Мест подряд</span>
+      <span class="lbl" data-i18n="seats"></span>
       <div class="ctl stepper">
-        <button type="button" id="dec" aria-label="Меньше мест">−</button>
+        <button type="button" id="dec" data-i18n-aria="fewer">−</button>
         <span id="seatsV" aria-live="polite">4</span>
-        <button type="button" id="inc" aria-label="Больше мест">+</button>
+        <button type="button" id="inc" data-i18n-aria="more">+</button>
       </div>
     </div>
     <div class="fld">
-      <span class="lbl">Ряды</span>
+      <span class="lbl" data-i18n="rows"></span>
       <div class="inline">
-        <input id="rowFrom" class="ctl num" type="number" min="1" max="40" value="6" aria-label="Ряд от">
+        <input id="rowFrom" class="ctl num" type="number" min="1" max="40" value="6" data-i18n-aria="rowFrom">
         <span class="dash">–</span>
-        <input id="rowTo" class="ctl num" type="number" min="1" max="40" value="8" aria-label="Ряд до">
-        <select id="rowMode" class="ctl" aria-label="Считать ряды"><option value="screen">от экрана</option><option value="back">от конца</option></select>
+        <input id="rowTo" class="ctl num" type="number" min="1" max="40" value="8" data-i18n-aria="rowTo">
+        <select id="rowMode" class="ctl" data-i18n-aria="rowMode"><option value="screen" data-i18n="fromScreen"></option><option value="back" data-i18n="fromBack"></option></select>
       </div>
     </div>
     <div class="fld">
-      <label for="tol" class="lbl">От центра, ±</label>
+      <label for="tol" class="lbl" data-i18n="tol"></label>
       <input id="tol" class="ctl num" type="number" min="0" max="15" value="3" style="width:64px">
     </div>
     <div class="fld">
-      <label for="format" class="lbl">Зал</label>
-      <select id="format" class="ctl" style="padding:0 10px"><option value="">Любой</option></select>
+      <label for="format" class="lbl" data-i18n="hall"></label>
+      <select id="format" class="ctl" style="padding:0 10px"><option value="" data-i18n="anyHall"></option></select>
     </div>
     <div class="fld">
-      <span class="lbl">Когда</span>
+      <span class="lbl" data-i18n="when"></span>
       <div class="inline">
         <div class="pop-anchor">
-          <button type="button" class="ctl pickbtn" id="dateBtn" aria-haspopup="dialog" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B93A1" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="dateLbl">Все даты</span></button>
-          <div class="pop" id="datePop" role="dialog" aria-label="Даты">
-            <div class="row"><input id="dateFrom" type="date" aria-label="С даты"><span class="dash">–</span><input id="dateTo" type="date" aria-label="По дату"></div>
-            <div class="foot"><button type="button" data-reset="date">Все даты</button><button type="button" class="done" data-close>Готово</button></div>
+          <button type="button" class="ctl pickbtn" id="dateBtn" aria-haspopup="dialog" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B93A1" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="dateLbl"></span></button>
+          <div class="pop" id="datePop" role="dialog" data-i18n-aria="datesAria">
+            <div class="row"><input id="dateFrom" type="date" data-i18n-aria="dateFrom"><span class="dash">–</span><input id="dateTo" type="date" data-i18n-aria="dateTo"></div>
+            <div class="foot"><button type="button" data-reset="date" data-i18n="allDates"></button><button type="button" class="done" data-close data-i18n="done"></button></div>
           </div>
         </div>
         <div class="pop-anchor">
-          <button type="button" class="ctl pickbtn" id="timeBtn" aria-haspopup="dialog" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B93A1" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="timeLbl">Любое время</span></button>
-          <div class="pop" id="timePop" role="dialog" aria-label="Время начала">
-            <div class="row"><input id="timeFrom" type="time" aria-label="Начало с"><span class="dash">–</span><input id="timeTo" type="time" aria-label="Начало до"></div>
-            <div class="foot"><button type="button" data-reset="time">Любое время</button><button type="button" class="done" data-close>Готово</button></div>
+          <button type="button" class="ctl pickbtn" id="timeBtn" aria-haspopup="dialog" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B93A1" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="timeLbl"></span></button>
+          <div class="pop" id="timePop" role="dialog" data-i18n-aria="timeAria">
+            <div class="row"><input id="timeFrom" type="time" data-i18n-aria="timeFrom"><span class="dash">–</span><input id="timeTo" type="time" data-i18n-aria="timeTo"></div>
+            <div class="foot"><button type="button" data-reset="time" data-i18n="anyTime"></button><button type="button" class="done" data-close data-i18n="done"></button></div>
           </div>
         </div>
       </div>
     </div>
-    <button type="button" class="go" id="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Искать</button>
+    <button type="button" class="go" id="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span data-i18n="search"></span></button>
   </div>
 
   <div class="cinemas">
-    <span class="lbl" style="font-size:12px;margin-right:4px">Кинотеатры</span>
+    <span class="lbl" style="font-size:12px;margin-right:4px" data-i18n="cinemas"></span>
     <span id="chips" style="display:contents"></span>
     <div class="pop-anchor">
-      <button type="button" class="addc" id="addBtn" aria-haspopup="dialog" aria-expanded="false"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span id="addLbl">Добавить кинотеатр</span></button>
-      <div class="pop cpop" id="addPop" role="dialog" aria-label="Добавить кинотеатр">
-        <input id="cSearch" type="search" placeholder="Найти кинотеатр" aria-label="Найти кинотеатр" autocomplete="off">
+      <button type="button" class="addc" id="addBtn" aria-haspopup="dialog" aria-expanded="false"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span id="addLbl"></span></button>
+      <div class="pop cpop" id="addPop" role="dialog" data-i18n-aria="addCinema">
+        <input id="cSearch" type="search" data-i18n-ph="findCinema" data-i18n-aria="findCinema" autocomplete="off">
         <ul id="cList"></ul>
-        <div class="foot"><button type="button" id="selAll">Выбрать все</button><button type="button" id="selNone">Убрать все</button></div>
+        <div class="foot"><button type="button" id="selAll" data-i18n="selAll"></button><button type="button" id="selNone" data-i18n="selNone"></button></div>
       </div>
     </div>
     <button type="button" class="linkbtn" id="selImax" hidden></button>
     <div class="grow"></div>
-    <label class="check"><input type="checkbox" id="onlyOk" checked>Только с подходящими местами</label>
-    <label class="check"><input type="checkbox" id="wheel">Места для колясок</label>
+    <label class="check"><input type="checkbox" id="onlyOk" checked><span data-i18n="onlyOk"></span></label>
+    <label class="check"><input type="checkbox" id="wheel"><span data-i18n="wheel"></span></label>
   </div>
 </section>
 
@@ -254,7 +265,7 @@
 <div class="bar" id="barWrap" hidden><i id="bar"></i></div>
 
 <div class="results" id="results">
-  <section class="panel placeholder" style="flex:1" id="intro">Выберите кинотеатры и нажмите «Искать». Параметры мест можно менять после поиска: пересчёт мгновенный.</section>
+  <section class="panel placeholder" style="flex:1" id="intro" data-i18n="intro"></section>
 </div>
 
 </div>
@@ -289,12 +300,122 @@ function parseUrl() {
 const init = fromUrl ? parseUrl() : saved;
 let sharedShow = fromUrl ? QS.get('show') : null; // a shared link opens the same show
 
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// ---------- i18n ----------
 const plural = (n, one, few, many) => {
   const a = Math.abs(n) % 100, b = a % 10;
   return a > 10 && a < 20 ? many : b === 1 ? one : b >= 2 && b <= 4 ? few : many;
 };
+const en1 = (n, one, many) => (n === 1 ? one : many);
+const I18N = {
+  en: {
+    tagline: 'best seats across every Ster-Kinekor showtime',
+    searchAria: 'Search settings', film: 'Movie', filmPh: 'Movie link or ID', loading: 'loading…',
+    seats: 'Seats together', fewer: 'Fewer seats', more: 'More seats',
+    rows: 'Rows', rowFrom: 'From row', rowTo: 'To row', rowMode: 'Count rows', fromScreen: 'from screen', fromBack: 'from back',
+    tol: 'Off centre, ±', hall: 'Hall', anyHall: 'Any', regularHall: 'Regular',
+    when: 'When', allDates: 'All dates', datesAria: 'Dates', dateFrom: 'From date', dateTo: 'To date', done: 'Done',
+    anyTime: 'Any time', timeAria: 'Start time', timeFrom: 'Starts from', timeTo: 'Starts by',
+    from: 'from', until: 'until', search: 'Search',
+    cinemas: 'Cinemas', addCinema: 'Add cinema', findCinema: 'Find a cinema', selAll: 'Select all', selNone: 'Clear all',
+    onlyOk: 'Only shows with matching seats', wheel: 'Wheelchair spaces',
+    intro: 'Pick cinemas and press “Search”. Seat settings can be changed after the search — results update instantly.',
+    badLink: 'can’t read the link', notShowing: 'not showing at any cinema', hallsPending: ' · checking halls…',
+    nCinemas: (n) => `${n} ${en1(n, 'cinema', 'cinemas')}`, movieN: (id) => 'Movie ' + id,
+    remove: (x) => 'Remove ' + x, addMore: (n) => `Add cinema · ${n} more`, allChosen: 'All cinemas selected',
+    pickCinemas: (n) => `Choose cinemas · ${n}`, allImax: (n) => `All IMAX halls (${n})`,
+    allAlready: 'All cinemas are already selected', nothingFound: 'Nothing found',
+    centre: 'centre', centred: 'centred', left: (v) => `${v} left of centre`, right: (v) => `${v} right of centre`,
+    rowNth: (n) => `row ${n}`, wcSeat: 'wheelchair space', loveSeat: 'love seat',
+    st: { best: 'chosen option', alt: 'other option', free: 'free', taken: 'taken' },
+    lgBest: 'chosen option', lgAlt: 'other options', lgFree: 'free', lgTaken: 'taken',
+    rowsRange: (lo, hi) => (lo === hi ? `row ${lo}` : `rows ${lo}–${hi}`),
+    doneIn: (s) => `Done in ${s} s`, loadingMaps: (a, b) => `Loading seat maps: ${a} / ${b}`, collecting: 'Collecting showtimes…',
+    nShows: (n) => `<b>${n}</b> ${en1(n, 'show', 'shows')}`, nOk: (n) => `<b style="color:var(--good)">${n}</b> with matching seats`,
+    stale: (n) => `${n} ${en1(n, 'seat map is', 'seat maps are')} older than 3 min — refreshing in the background`,
+    mayGo: 'Seats can go fast — check before you pay',
+    searchFailed: 'Search failed.', noShows: 'No shows match these filters. Try other dates, times or hall type.',
+    showsTitle: (w) => `Shows · ${w}`, bestHint: 'row and seats — best option',
+    hiddenDays: (range, n) => `${range} · ${n} ${en1(n, 'show', 'shows')} without matching seats`, show: 'Show', hide: 'Hide',
+    cellError: 'error', cellErrorAria: 'seat map failed to load', cellLoadingAria: 'seat map loading',
+    cellAria: (r, s) => `row ${r}, seats ${s}`, noSeats: 'no seats', noSeatsAria: 'no matching seats',
+    prevShow: 'Previous show with seats', nextShow: 'Next show with seats',
+    mapFailed: (e) => `Couldn’t load the seat map: ${e}`, mapLoading: 'Loading the seat map…',
+    answer: (r, l, s, sh) => `Row <em>${r} (${l})</em>, seats <em>${s}</em> <small>· ${sh}</small>`,
+    options: (n) => `Options (${n}):`, moreOpts: (n) => `+ ${n} more in other rows and positions`,
+    noBlock: (n, lo, hi, tol) => `No ${n} ${en1(n, 'seat', 'seats')} together in ${lo === hi ? `row ${lo}` : `rows ${lo}–${hi}`} within ±${tol} of the centre. Try a nearby show or widen the rows.`,
+    mapAria: (r, s) => `Seat map: row ${r}, seats ${s} are free`, mapAriaNone: 'Seat map: no matching seats', screen: 'SCREEN',
+    freshStale: (m) => `Cached seat map, ${m} min old — refreshing`, freshNow: 'Seat map just updated', freshAgo: (m) => `Seat map updated ${m} min ago`,
+    copied: 'Link copied', copy: 'Copy link', copyPrompt: 'Copy the link', book: 'Book on the site',
+    showsAria: 'Shows', selShowAria: 'Selected show',
+    paused: (s) => `The site asked us to slow down — paused for ${s} s, showing cache`,
+    stats: (n, hit, up) => `Cache: ${n} seat ${en1(n, 'map', 'maps')} · ${hit}% hits · ${up} ${en1(up, 'request', 'requests')} to the site`,
+    queued: (q) => ` · ${q} queued`, badFilm: 'Couldn’t read the movie link', error: (m) => 'Error: ' + m,
+    connLost: 'Connection lost (or the server is busy with other searches — try again in a minute)',
+    mon: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], dec: '.',
+  },
+  ru: {
+    tagline: 'лучшие места на все сеансы Ster-Kinekor',
+    searchAria: 'Параметры поиска', film: 'Фильм', filmPh: 'Ссылка на фильм или его ID', loading: 'загрузка…',
+    seats: 'Мест подряд', fewer: 'Меньше мест', more: 'Больше мест',
+    rows: 'Ряды', rowFrom: 'Ряд от', rowTo: 'Ряд до', rowMode: 'Считать ряды', fromScreen: 'от экрана', fromBack: 'от конца',
+    tol: 'От центра, ±', hall: 'Зал', anyHall: 'Любой', regularHall: 'Обычный',
+    when: 'Когда', allDates: 'Все даты', datesAria: 'Даты', dateFrom: 'С даты', dateTo: 'По дату', done: 'Готово',
+    anyTime: 'Любое время', timeAria: 'Время начала', timeFrom: 'Начало с', timeTo: 'Начало до',
+    from: 'с', until: 'по', untilTime: 'до', search: 'Искать',
+    cinemas: 'Кинотеатры', addCinema: 'Добавить кинотеатр', findCinema: 'Найти кинотеатр', selAll: 'Выбрать все', selNone: 'Убрать все',
+    onlyOk: 'Только с подходящими местами', wheel: 'Места для колясок',
+    intro: 'Выберите кинотеатры и нажмите «Искать». Параметры мест можно менять после поиска: пересчёт мгновенный.',
+    badLink: 'не понял ссылку', notShowing: 'не идёт ни в одном кинотеатре', hallsPending: ' · залы уточняются…',
+    nCinemas: (n) => `${n} ${plural(n, 'кинотеатр', 'кинотеатра', 'кинотеатров')}`, movieN: (id) => 'Фильм ' + id,
+    remove: (x) => 'Убрать ' + x, addMore: (n) => `Добавить кинотеатр · ещё ${n}`, allChosen: 'Все кинотеатры выбраны',
+    pickCinemas: (n) => `Выбрать кинотеатры · ${n}`, allImax: (n) => `Все IMAX-залы (${n})`,
+    allAlready: 'Все кинотеатры уже выбраны', nothingFound: 'Ничего не нашлось',
+    centre: 'центр', centred: 'по центру', left: (v) => `${v} левее центра`, right: (v) => `${v} правее центра`,
+    rowNth: (n) => `${n}-й ряд`, wcSeat: 'для коляски', loveSeat: 'диван на двоих',
+    st: { best: 'выбранный вариант', alt: 'другой вариант', free: 'свободно', taken: 'занято' },
+    lgBest: 'выбранный вариант', lgAlt: 'другие варианты', lgFree: 'свободно', lgTaken: 'занято',
+    rowsRange: (lo, hi) => (lo === hi ? `ряд ${lo}` : `ряды ${lo}–${hi}`),
+    doneIn: (s) => `Готово за ${s} с`, loadingMaps: (a, b) => `Загружаю схемы залов: ${a} / ${b}`, collecting: 'Собираю расписание…',
+    nShows: (n) => `<b>${n}</b> ${plural(n, 'сеанс', 'сеанса', 'сеансов')}`, nOk: (n) => `<b style="color:var(--good)">${n}</b> с подходящими местами`,
+    stale: (n) => `${n} ${plural(n, 'схема старше', 'схемы старше', 'схем старше')} 3 мин — обновляются в фоне`,
+    mayGo: 'Места могут уйти — проверьте перед покупкой',
+    searchFailed: 'Поиск не удался.', noShows: 'По этим фильтрам сеансов нет. Попробуйте другие даты, время или тип зала.',
+    showsTitle: (w) => `Сеансы · ${w}`, bestHint: 'ряд и места — лучший вариант',
+    hiddenDays: (range, n) => `${range} · ${n} ${plural(n, 'сеанс', 'сеанса', 'сеансов')} без подходящих мест`, show: 'Показать', hide: 'Скрыть',
+    cellError: 'ошибка', cellErrorAria: 'схема не загрузилась', cellLoadingAria: 'схема загружается',
+    cellAria: (r, s) => `ряд ${r}, места ${s}`, noSeats: 'нет мест', noSeatsAria: 'нет подходящих мест',
+    prevShow: 'Предыдущий сеанс с местами', nextShow: 'Следующий сеанс с местами',
+    mapFailed: (e) => `Схему зала не удалось загрузить: ${e}`, mapLoading: 'Схема зала загружается…',
+    answer: (r, l, s, sh) => `Ряд <em>${r} (${l})</em>, места <em>${s}</em> <small>· ${sh}</small>`,
+    options: (n) => `Варианты (${n}):`, moreOpts: (n) => `+ ещё ${n} в других рядах и сдвигах`,
+    noBlock: (n, lo, hi, tol) => `В ${lo === hi ? `ряду ${lo}` : `рядах ${lo}–${hi}`} нет ${n} ${plural(n, 'места', 'мест', 'мест')} подряд в пределах ±${tol} от центра. Попробуйте соседний сеанс или расширьте ряды.`,
+    mapAria: (r, s) => `Схема зала: ряд ${r}, места ${s} свободны`, mapAriaNone: 'Схема зала: подходящих мест нет', screen: 'ЭКРАН',
+    freshStale: (m) => `Схема из кэша, ${m} мин назад — обновляется`, freshNow: 'Схема обновлена только что', freshAgo: (m) => `Схема обновлена ${m} мин назад`,
+    copied: 'Ссылка скопирована', copy: 'Скопировать ссылку', copyPrompt: 'Скопируйте ссылку', book: 'Забронировать на сайте',
+    showsAria: 'Сеансы', selShowAria: 'Выбранный сеанс',
+    paused: (s) => `Сайт попросил притормозить — пауза ${s} с, показываю кэш`,
+    stats: (n, hit, up) => `Кэш: ${n} ${plural(n, 'схема', 'схемы', 'схем')} · ${hit}% попаданий · ${up} ${plural(up, 'запрос', 'запроса', 'запросов')} к сайту`,
+    queued: (q) => ` · в очереди ${q}`, badFilm: 'Не понял ссылку на фильм', error: (m) => 'Ошибка: ' + m,
+    connLost: 'Соединение прервано (или сервер занят другими поисками — попробуйте через минуту)',
+    mon: ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
+    wd: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'], dec: ',',
+  },
+};
+// English by default; ?lang=ru|en in a link wins over the choice saved in this browser
+const LANG_KEY = LS + '.lang';
+let lang = ['en', 'ru'].includes(QS.get('lang')) ? QS.get('lang') : localStorage.getItem(LANG_KEY) === 'ru' ? 'ru' : 'en';
+const L = () => I18N[lang];
+const t = (k, ...a) => { const v = I18N[lang][k] ?? I18N.en[k]; return typeof v === 'function' ? v(...a) : v; };
+function applyStatic() {
+  document.documentElement.lang = lang;
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', t(el.dataset.i18nAria));
+  for (const el of document.querySelectorAll('[data-i18n-ph]')) el.placeholder = t(el.dataset.i18nPh);
+  for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+}
 
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let shows = [];          // streamed show objects (with seats)
 let es = null;
 let availability = [];
@@ -346,9 +467,9 @@ function shareUrl() {
   if (p.mode === 'back') add('from', 'back');
   add('tol', p.tol);
   if (hallValue()) add('hall', hallValue());
-  const d = [$('dateFrom').value, $('dateTo').value], t = [$('timeFrom').value, $('timeTo').value];
-  if (d[0] || d[1]) add('d', d.join('..'));
-  if (t[0] || t[1]) add('t', t.join('..'));
+  const dr = [$('dateFrom').value, $('dateTo').value], tr = [$('timeFrom').value, $('timeTo').value];
+  if (dr[0] || dr[1]) add('d', dr.join('..'));
+  if (tr[0] || tr[1]) add('t', tr.join('..'));
   if (!p.onlyOk) add('all', 1);
   if (p.wheel) add('wc', 1);
   const show = sharedShow || (userPicked && sel);
@@ -362,24 +483,23 @@ function updateUrl() {
 const movieId = () => (String($('movie').value).match(/(\d+)\s*\/?\s*(\?.*)?$/) || [])[1];
 
 // ---------- dates ----------
-const MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
-const WD = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 const dObj = (d) => new Date(d + 'T12:00:00');
-const dShort = (d) => { const x = dObj(d); return `${x.getDate()} ${MON[x.getMonth()]}`; };
-const dWd = (d) => WD[dObj(d).getDay()];
+const dShort = (d) => { const x = dObj(d); return `${x.getDate()} ${L().mon[x.getMonth()]}`; };
+const dWd = (d) => L().wd[dObj(d).getDay()];
 function dRange(a, b) {
   if (!a && !b) return '';
-  if (a && !b) return 'с ' + dShort(a);
-  if (!a && b) return 'по ' + dShort(b);
+  if (a && !b) return t('from') + ' ' + dShort(a);
+  if (!a && b) return t('until') + ' ' + dShort(b);
   if (a === b) return dShort(a);
   const x = dObj(a), y = dObj(b);
   return x.getMonth() === y.getMonth() ? `${x.getDate()} – ${dShort(b)}` : `${dShort(a)} – ${dShort(b)}`;
 }
 function updateWhen() {
-  $('dateLbl').textContent = dRange($('dateFrom').value, $('dateTo').value) || 'Все даты';
+  $('dateLbl').textContent = dRange($('dateFrom').value, $('dateTo').value) || t('allDates');
   const tf = $('timeFrom').value, tt = $('timeTo').value;
-  $('timeLbl').textContent = tf && tt ? `${tf} – ${tt}` : tf ? 'с ' + tf : tt ? 'до ' + tt : 'Любое время';
+  $('timeLbl').textContent = tf && tt ? `${tf} – ${tt}` : tf ? t('from') + ' ' + tf : tt ? (t('untilTime') || t('until')) + ' ' + tt : t('anyTime');
 }
+applyStatic();
 updateWhen();
 
 // ---------- popovers ----------
@@ -422,7 +542,13 @@ async function loadMeta() {
   $('movies').innerHTML = movies.map((m) => `<option value="${m.movieId}">${esc(m.title)}</option>`).join('');
   renderFilmInfo();
 }
-let hallsComplete = true, hallsTimer = null, cinemasLoaded = false;
+let hallsComplete = true, hallsTimer = null, cinemasLoaded = false, hallTypes = [];
+function buildHallOptions() {
+  const want = hallValue(); // keep choice across refreshes and language switches
+  $('format').innerHTML = `<option value="">${esc(t('anyHall'))}</option><option value="regular">${esc(t('regularHall'))}</option>` +
+    hallTypes.map((h) => `<option value="${esc(h)}">${esc(HALL_SHORT[h] || h)}</option>`).join('');
+  if (want === 'regular' || hallTypes.includes(want)) $('format').value = want;
+}
 async function loadCinemas() {
   const id = movieId();
   clearTimeout(hallsTimer);
@@ -436,11 +562,8 @@ async function loadCinemas() {
   const valid = new Set(availability.map((l) => l.id));
   selected = new Set([...selected].filter((x) => valid.has(x)));
   // "2D"/"3D" is the projection and is on every show — the hall type is the rest (IMAX, CINE PRESTIGE…)
-  const halls = [...new Set(availability.flatMap((l) => l.halls))].filter((h) => h !== 'regular').sort();
-  const want = hallValue(); // keep choice across refreshes
-  $('format').innerHTML = '<option value="">Любой</option><option value="regular">Обычный</option>' +
-    halls.map((t) => `<option value="${esc(t)}">${esc(HALL_SHORT[t] || t)}</option>`).join('');
-  if (want === 'regular' || halls.includes(want)) $('format').value = want;
+  hallTypes = [...new Set(availability.flatMap((l) => l.halls))].filter((h) => h !== 'regular').sort();
+  buildHallOptions();
   renderCinemas();
   updateUrl();
 }
@@ -448,13 +571,12 @@ function renderFilmInfo() {
   const el = $('filmInfo');
   const id = movieId();
   const title = movieTitle(id);
-  if (!id) { el.className = 'warn'; el.textContent = 'не понял ссылку'; return; }
-  if (!cinemasLoaded) { el.className = 'wait'; el.textContent = 'загрузка…'; return; }
-  if (!availability.length) { el.className = 'warn'; el.textContent = 'не идёт ни в одном кинотеатре'; return; }
+  if (!id) { el.className = 'warn'; el.textContent = t('badLink'); return; }
+  if (!cinemasLoaded) { el.className = 'wait'; el.textContent = t('loading'); return; }
+  if (!availability.length) { el.className = 'warn'; el.textContent = t('notShowing'); return; }
   const n = availability.length;
   el.className = '';
-  el.textContent = `${title} · ${n} ${plural(n, 'кинотеатр', 'кинотеатра', 'кинотеатров')}` +
-    (hallsComplete ? '' : ' · залы уточняются…');
+  el.textContent = `${title} · ${t('nCinemas', n)}` + (hallsComplete ? '' : t('hallsPending'));
 }
 // the site's widget often has no movie list, so the title also comes from seat maps (remembered) or the URL slug
 const titles = JSON.parse(localStorage.getItem(LS + '.titles') || '{}');
@@ -463,7 +585,7 @@ function movieTitle(id) {
   if (m) return m.title;
   if (titles[id]) return titles[id];
   const slug = (String($('movie').value).match(/\/f\/([^/]+)\/\d+/) || [])[1];
-  return slug ? slug.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ') : 'Фильм ' + id;
+  return slug ? slug.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ') : t('movieN', id);
 }
 function rememberTitle(id, t) {
   if (!t || titles[id] === t) return;
@@ -476,15 +598,15 @@ function renderCinemas() {
   const x = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#E6E8EB" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   $('chips').innerHTML = availability.filter((l) => selected.has(l.id)).map((l) => {
     const b = hallBadges(l.halls);
-    return `<span class="cchip">${esc(l.title)}${b ? ` <small>${esc(b)}</small>` : ''}<button type="button" data-rm="${l.id}" aria-label="Убрать ${esc(l.title)}">${x}</button></span>`;
+    return `<span class="cchip">${esc(l.title)}${b ? ` <small>${esc(b)}</small>` : ''}<button type="button" data-rm="${l.id}" aria-label="${esc(t('remove', l.title))}">${x}</button></span>`;
   }).join('');
   const rest = availability.length - selected.size;
   $('addLbl').textContent = selected.size
-    ? (rest ? `Добавить кинотеатр · ещё ${rest}` : 'Все кинотеатры выбраны')
-    : availability.length ? `Выбрать кинотеатры · ${availability.length}` : 'Кинотеатры';
+    ? (rest ? t('addMore', rest) : t('allChosen'))
+    : availability.length ? t('pickCinemas', availability.length) : t('cinemas');
   const imax = availability.filter((l) => l.halls.includes('IMAX')).length;
   $('selImax').hidden = !imax;
-  $('selImax').textContent = `Все IMAX-залы (${imax})`;
+  $('selImax').textContent = t('allImax', imax);
   if ($('addPop').classList.contains('open')) renderAddList();
 }
 function renderAddList() {
@@ -492,7 +614,7 @@ function renderAddList() {
   const list = availability.filter((l) => !selected.has(l.id) && (!q || l.title.toLowerCase().includes(q)));
   $('cList').innerHTML = list.length
     ? list.map((l) => `<li><button type="button" data-add="${l.id}"><span>${esc(l.title)}</span><small>${esc(hallBadges(l.halls))}</small></button></li>`).join('')
-    : `<li class="empty">${availability.length === selected.size ? 'Все кинотеатры уже выбраны' : 'Ничего не нашлось'}</li>`;
+    : `<li class="empty">${availability.length === selected.size ? t('allAlready') : t('nothingFound')}</li>`;
 }
 $('cSearch').oninput = renderAddList;
 $('cSearch').onkeydown = (e) => { if (e.key === 'Enter') { const b = $('cList').querySelector('[data-add]'); if (b) b.click(); } };
@@ -599,9 +721,9 @@ function analyze(show, p) {
 const key = (p) => [p.n, p.from, p.to, p.tol, p.mode, p.wheel].join('|');
 
 const half = (off) => Math.round(off * 2) / 2;
-const fmtN = (v) => String(v).replace('.', ',');
-const shortShift = (off) => { const v = half(off); return Math.abs(v) <= 0.5 ? 'центр' : (v < 0 ? '← ' : '→ ') + fmtN(Math.abs(v)); };
-const longShift = (off) => { const v = half(off); return Math.abs(v) <= 0.5 ? 'по центру' : `${fmtN(Math.abs(v))} ${v < 0 ? 'левее' : 'правее'} центра`; };
+const fmtN = (v) => String(v).replace('.', L().dec);
+const shortShift = (off) => { const v = half(off); return Math.abs(v) <= 0.5 ? t('centre') : (v < 0 ? '← ' : '→ ') + fmtN(Math.abs(v)); };
+const longShift = (off) => { const v = half(off); return Math.abs(v) <= 0.5 ? t('centred') : t(v < 0 ? 'left' : 'right', fmtN(Math.abs(v))); };
 const seatRange = (m) => `${m.block[0].col}–${m.block[m.block.length - 1].col}`;
 
 // ---------- seat map ----------
@@ -626,7 +748,7 @@ function hallSvg(a, active) {
     if (inBand) out += `<rect x="${x0 + 0.5}" y="${y - 2}" width="${W - 1}" height="${h + 4}" rx="6" fill="rgba(245,184,61,0.07)"/>`;
     if (r.num == null) continue;
     const c = inBand ? '#F5B83D' : '#6F7887';
-    out += `<text x="${x0 + 8}" y="${y + h / 2 + 4}" font-size="11" font-weight="600" fill="${c}"><title>${r.num}-й ряд</title>${esc(r.label)}</text>`;
+    out += `<text x="${x0 + 8}" y="${y + h / 2 + 4}" font-size="11" font-weight="600" fill="${c}"><title>${t('rowNth', r.num)}</title>${esc(r.label)}</text>`;
     out += `<text x="${x0 + W - 8}" y="${y + h / 2 + 4}" font-size="11" font-weight="600" fill="${c}" text-anchor="end">${esc(r.label)}</text>`;
   }
   // love seats: a sofa base under each linked pair
@@ -641,8 +763,7 @@ function hallSvg(a, active) {
     const w = Math.max(6, s.w * k - 4), h = Math.max(6, Math.min(s.h * k - 6, w * 0.85));
     const x = s.x * k + (s.w * k - w) / 2, y = s.y * k + (s.h * k - h) / 2;
     let st = !s.free ? 'taken' : best.has(s) ? 'best' : any.has(s) ? 'alt' : 'free';
-    const tip = `${s.row}${s.col}${s.num != null ? ` · ${s.num}-й ряд` : ''}${s.wc ? ' · для коляски' : ''}${s.love ? ' · диван на двоих' : ''} · ` +
-      { best: 'выбранный вариант', alt: 'другой вариант', free: 'свободно', taken: 'занято' }[st];
+    const tip = `${s.row}${s.col}${s.num != null ? ` · ${t('rowNth', s.num)}` : ''}${s.wc ? ' · ' + t('wcSeat') : ''}${s.love ? ' · ' + t('loveSeat') : ''} · ` + L().st[st];
     if (st === 'best') out += `<path d="${seatPath(x, y, w, h)}" fill="#3DDC84"><title>${esc(tip)}</title></path>`;
     else if (st === 'alt') out += `<path d="${seatPath(x + 1, y + 1, w - 2, h - 2)}" fill="#1A2A22" stroke="#3DDC84" stroke-width="2"><title>${esc(tip)}</title></path>`;
     else if (st === 'free') out += `<path d="${seatPath(x, y, w, h)}" fill="#5A6577"><title>${esc(tip)}</title></path>`;
@@ -675,14 +796,14 @@ function renderStatus(p) {
   const stale = shows.filter((s) => s.stale).length;
   let h = '';
   if (scan.error) h += `<span class="err">${esc(scan.error)}</span>`;
-  else if (scan.finished) h += `<span class="ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Готово за ${scan.secs} с</span>`;
-  else h += `<span class="run"><span class="spin" aria-hidden="true"></span>${scan.total ? `Загружаю схемы залов: ${loaded} / ${scan.total}` : 'Собираю расписание…'}</span>`;
+  else if (scan.finished) h += `<span class="ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>${t('doneIn', fmtN(scan.secs))}</span>`;
+  else h += `<span class="run"><span class="spin" aria-hidden="true"></span>${scan.total ? t('loadingMaps', loaded, scan.total) : t('collecting')}</span>`;
   if (shows.length) {
-    h += `<span><b>${shows.length}</b> ${plural(shows.length, 'сеанс', 'сеанса', 'сеансов')}</span>`;
-    h += `<span><b style="color:var(--good)">${ok}</b> с подходящими местами</span>`;
+    h += `<span>${t('nShows', shows.length)}</span>`;
+    h += `<span>${t('nOk', ok)}</span>`;
   }
-  if (stale) h += `<span class="note"><span class="dot"></span>${stale} ${plural(stale, 'схема старше', 'схемы старше', 'схем старше')} 3 мин — обновляются в фоне</span>`;
-  h += '<span class="grow"></span><span style="color:var(--muted);font-size:12px">Места могут уйти — проверьте перед покупкой</span>';
+  if (stale) h += `<span class="note"><span class="dot"></span>${t('stale', stale)}</span>`;
+  h += `<span class="grow"></span><span style="color:var(--muted);font-size:12px">${esc(t('mayGo'))}</span>`;
   el.innerHTML = h;
   $('barWrap').hidden = scan.finished || !!scan.error || !scan.total;
   $('bar').style.width = scan.total ? (100 * loaded / scan.total) + '%' : '0';
@@ -694,7 +815,7 @@ function render() {
   if (!scan) return;
   if (!shows.length) {
     $('results').innerHTML = scan.finished || scan.error
-      ? `<section class="panel placeholder" style="flex:1">${scan.error ? 'Поиск не удался.' : 'По этим фильтрам сеансов нет. Попробуйте другие даты, время или тип зала.'}</section>`
+      ? `<section class="panel placeholder" style="flex:1">${scan.error ? t('searchFailed') : t('noShows')}</section>`
       : '';
     return;
   }
@@ -721,25 +842,25 @@ function render() {
   const visible = collapse && !showAllDays ? days.filter((d) => !hidden.includes(d)) : days;
   const hiddenShows = hidden.reduce((n, d) => n + byDay.get(d).length, 0);
 
-  let left = `<div class="shows-h"><h2>Сеансы · ${multiLoc ? `${locs.size} ${plural(locs.size, 'кинотеатр', 'кинотеатра', 'кинотеатров')}` : esc(list[0].location)}</h2><span>ряд и места — лучший вариант</span></div>`;
+  let left = `<div class="shows-h"><h2>${t('showsTitle', multiLoc ? t('nCinemas', locs.size) : esc(list[0].location))}</h2><span>${t('bestHint')}</span></div>`;
   if (collapse) {
     const range = hidden.length > 1 ? dRange(hidden[0], hidden[hidden.length - 1]).replace(' – ', '–') : dShort(hidden[0]);
-    left += `<button type="button" class="collapse" id="toggleDays" aria-expanded="${showAllDays}"><span>${range} · ${hiddenShows} ${plural(hiddenShows, 'сеанс', 'сеанса', 'сеансов')} без подходящих мест</span><span>${showAllDays ? 'Скрыть' : 'Показать'}</span></button>`;
+    left += `<button type="button" class="collapse" id="toggleDays" aria-expanded="${showAllDays}"><span>${t('hiddenDays', range, hiddenShows)}</span><span>${showAllDays ? t('hide') : t('show')}</span></button>`;
   }
   for (const d of visible) {
     const cells = byDay.get(d).map((s) => {
       const hall = multiHall && s.hall !== 'regular' ? `<small>${esc(hallShort(s.hall))}</small>` : '';
       let cls = 'cell', sub, aria;
       const where = multiLoc ? locShort(s) + ' · ' : '';
-      if (s.error) { sub = where + 'ошибка'; aria = 'схема не загрузилась'; }
-      else if (!s.seats) { cls += ' wait'; sub = where + 'загрузка…'; aria = 'схема загружается'; }
+      if (s.error) { sub = where + t('cellError'); aria = t('cellErrorAria'); }
+      else if (!s.seats) { cls += ' wait'; sub = where + t('loading'); aria = t('cellLoadingAria'); }
       else {
         const a = analyze(s, p), b = a.matches[0];
         if (b) {
           cls += ' has';
           sub = `${where}${b.num}${esc(b.row)} · ${seatRange(b)}${a.matches.length > 1 ? `  +${a.matches.length - 1}` : ''}`;
-          aria = `ряд ${b.num}, места ${seatRange(b)}`;
-        } else { sub = where + 'нет мест'; aria = 'нет подходящих мест'; }
+          aria = t('cellAria', b.num, seatRange(b));
+        } else { sub = where + t('noSeats'); aria = t('noSeatsAria'); }
       }
       if (s.showId === sel) cls += ' sel';
       const label = `${dWd(d)} ${dShort(d)}, ${s.time}, ${s.location}${s.hall !== 'regular' ? ' ' + hallShort(s.hall) : ''}: ${aria}`;
@@ -762,57 +883,56 @@ function render() {
   const chev = (d) => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E6E8EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   let right = `<div class="d-head"><div><span class="when">${dWd(s.date)}, ${dShort(s.date)} · ${esc(s.location)}</span>
     <div class="d-time"><span>${s.time}</span><span class="badges">${badges.join('')}</span></div></div>
-    <div class="nav"><button type="button" id="prev" aria-label="Предыдущий сеанс с местами" ${okList.length ? '' : 'disabled'}>${chev('m15 6-6 6 6 6')}</button>
+    <div class="nav"><button type="button" id="prev" aria-label="${t('prevShow')}" ${okList.length ? '' : 'disabled'}>${chev('m15 6-6 6 6 6')}</button>
     <span>${oi < 0 ? '—' : oi + 1} / ${okList.length}</span>
-    <button type="button" id="next" aria-label="Следующий сеанс с местами" ${okList.length ? '' : 'disabled'}>${chev('m9 6 6 6-6 6')}</button></div></div>`;
+    <button type="button" id="next" aria-label="${t('nextShow')}" ${okList.length ? '' : 'disabled'}>${chev('m9 6 6 6-6 6')}</button></div></div>`;
 
   const lo = Math.min(p.from, p.to), hi = Math.max(p.from, p.to);
-  const rowsTxt = lo === hi ? `ряду ${lo}` : `рядах ${lo}–${hi}`;
-  if (s.error) right += `<div class="novars">Схему зала не удалось загрузить: ${esc(s.error)}</div>`;
-  else if (!s.seats) right += `<div class="novars">Схема зала загружается…</div>`;
+  if (s.error) right += `<div class="novars">${t('mapFailed', esc(s.error))}</div>`;
+  else if (!s.seats) right += `<div class="novars">${t('mapLoading')}</div>`;
   else {
     const a = analyze(s, p);
     const vi = Math.min(variant, Math.max(0, a.chips.length - 1));
     const act = a.chips[vi];
     if (act) {
       const more = a.matches.length - a.chips.length;
-      right += `<div><div class="answer">Ряд <em>${act.num} (${esc(act.row)})</em>, места <em>${seatRange(act)}</em> <small>· ${longShift(act.off)}</small></div>
-        <div class="vars"><span>Варианты (${a.matches.length}):</span>${a.chips.map((m, i) =>
+      right += `<div><div class="answer">${t('answer', act.num, esc(act.row), seatRange(act), longShift(act.off))}</div>
+        <div class="vars"><span>${t('options', a.matches.length)}</span>${a.chips.map((m, i) =>
           `<button type="button" class="vchip ${i === vi ? 'on' : ''}" data-var="${i}" aria-pressed="${i === vi}"><b>${m.num}${esc(m.row)}</b>${seatRange(m)}<i>${shortShift(m.off)}</i></button>`).join('')}
-        ${more > 0 ? `<span>+ ещё ${more} в других рядах и сдвигах</span>` : ''}</div></div>`;
+        ${more > 0 ? `<span>${t('moreOpts', more)}</span>` : ''}</div></div>`;
     } else {
-      right += `<div class="novars">В ${rowsTxt} нет ${p.n} ${plural(p.n, 'места', 'мест', 'мест')} подряд в пределах ±${p.tol} от центра. Попробуйте соседний сеанс или расширьте ряды.</div>`;
+      right += `<div class="novars">${t('noBlock', p.n, lo, hi, p.tol)}</div>`;
     }
-    const aria = act ? `Схема зала: ряд ${act.num}, места ${seatRange(act)} свободны` : 'Схема зала: подходящих мест нет';
+    const aria = act ? t('mapAria', act.num, seatRange(act)) : t('mapAriaNone');
     right += `<div class="map" role="img" aria-label="${esc(aria)}">
       <svg width="520" height="26" viewBox="0 0 520 26" aria-hidden="true" style="max-width:100%"><path d="M10 20 Q260 -4 510 20" fill="none" stroke="#6F7887" stroke-width="2.5" stroke-linecap="round"/></svg>
-      <span class="screen-t">ЭКРАН</span>
+      <span class="screen-t">${t('screen')}</span>
       ${hallSvg(a, act)}
       <div class="legend">
-        <span><i style="background:#3DDC84"></i>выбранный вариант</span>
-        <span><i style="box-shadow:inset 0 0 0 2px #3DDC84"></i>другие варианты</span>
-        <span><i style="background:#5A6577"></i>свободно</span>
-        <span><i style="background:#232A35;box-shadow:inset 0 0 0 1px #2E3642"></i>занято</span>
-        <span><i style="background:rgba(245,184,61,0.25)"></i>${lo === hi ? `ряд ${lo}` : `ряды ${lo}–${hi}`}</span>
+        <span><i style="background:#3DDC84"></i>${t('lgBest')}</span>
+        <span><i style="box-shadow:inset 0 0 0 2px #3DDC84"></i>${t('lgAlt')}</span>
+        <span><i style="background:#5A6577"></i>${t('lgFree')}</span>
+        <span><i style="background:#232A35;box-shadow:inset 0 0 0 1px #2E3642"></i>${t('lgTaken')}</span>
+        <span><i style="background:rgba(245,184,61,0.25)"></i>${t('rowsRange', lo, hi)}</span>
       </div></div>`;
   }
   let fresh = '';
   if (s.fetchedAt) {
     const m = Math.round((Date.now() - s.fetchedAt) / 60000);
     const c = s.stale ? 'var(--accent)' : 'var(--good)';
-    const t = s.stale ? `Схема из кэша, ${m} мин назад — обновляется` : m < 1 ? 'Схема обновлена только что' : `Схема обновлена ${m} мин назад`;
-    fresh = `<span class="fresh" style="color:${c}"><span class="dot" style="background:${c}"></span>${t}</span>`;
+    const txt = s.stale ? t('freshStale', m) : m < 1 ? t('freshNow') : t('freshAgo', m);
+    fresh = `<span class="fresh" style="color:${c}"><span class="dot" style="background:${c}"></span>${txt}</span>`;
   }
   const copied = Date.now() < copiedUntil;
   right += `<div class="d-foot">${fresh || '<span></span>'}<span class="d-act"><button type="button" class="share" id="share" aria-live="polite">${copied
-    ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Ссылка скопирована'
-    : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>Скопировать ссылку'}</button><a class="book" href="${BASE}/booking/seatmap/${encodeURIComponent(s.showId)}" target="_blank" rel="noopener">Забронировать на сайте<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></span></div>`;
+    ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>' + t('copied')
+    : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>' + t('copy')}</button><a class="book" href="${BASE}/booking/seatmap/${encodeURIComponent(s.showId)}" target="_blank" rel="noopener">${t('book')}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></span></div>`;
 
   // keep focus on the control the user was using across the rebuild
   const f = document.activeElement;
   const fKey = f && (f.dataset?.pick ? `[data-pick="${CSS.escape(f.dataset.pick)}"]` : f.dataset?.var ? `[data-var="${f.dataset.var}"]` : f.id && $('results').contains(f) ? '#' + f.id : null);
   const scroll = $('dayList')?.scrollTop;
-  $('results').innerHTML = `<section class="panel shows" aria-label="Сеансы" id="dayList">${left}</section><section class="panel detail" aria-label="Выбранный сеанс">${right}</section>`;
+  $('results').innerHTML = `<section class="panel shows" aria-label="${t('showsAria')}" id="dayList">${left}</section><section class="panel detail" aria-label="${t('selShowAria')}">${right}</section>`;
   if (scroll) $('dayList').scrollTop = scroll;
   if (fKey) $('results').querySelector(fKey)?.focus();
 
@@ -845,7 +965,7 @@ async function copyLink() {
   updateUrl();
   const u = shareUrl();
   try { await navigator.clipboard.writeText(u); }
-  catch { window.prompt('Скопируйте ссылку', u); return; }
+  catch { window.prompt(t('copyPrompt'), u); return; }
   copiedUntil = Date.now() + 2000;
   render(); $('share')?.focus();
   setTimeout(() => { render(); }, 2050);
@@ -853,7 +973,14 @@ async function copyLink() {
 
 // ---------- cache stats ----------
 // polled every 5 s only while the tab is visible; after a failure, back off up to 2 min
-let statsTimer = null, statsDelay = 5000;
+let statsTimer = null, statsDelay = 5000, lastStats = null;
+function renderStats() {
+  const st = lastStats, el = $('cacheStats');
+  if (!st) return;
+  el.className = st.pausedForSec ? 'paused' : '';
+  const n = st.seatmaps ?? st.cacheEntries;
+  el.textContent = st.pausedForSec ? t('paused', st.pausedForSec) : t('stats', n, st.hitRate, st.upstream) + (st.queued ? t('queued', st.queued) : '');
+}
 async function refreshStats() {
   clearTimeout(statsTimer);
   if (document.hidden) return; // resumes on visibilitychange
@@ -862,13 +989,8 @@ async function refreshStats() {
     if (!r.ok) throw new Error(r.status);
     const st = await r.json();
     statsDelay = 5000;
-    const el = $('cacheStats');
-    el.className = st.pausedForSec ? 'paused' : '';
-    const n = st.seatmaps ?? st.cacheEntries;
-    el.textContent = st.pausedForSec
-      ? `Сайт попросил притормозить — пауза ${st.pausedForSec} с, показываю кэш`
-      : `Кэш: ${n} ${plural(n, 'схема', 'схемы', 'схем')} · ${st.hitRate}% попаданий · ${st.upstream} ${plural(st.upstream, 'запрос', 'запроса', 'запросов')} к сайту` +
-        (st.queued ? ` · в очереди ${st.queued}` : '');
+    lastStats = st;
+    renderStats();
   } catch {
     statsDelay = Math.min(statsDelay * 2, 120000);
   }
@@ -890,7 +1012,7 @@ $('movie').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('go').c
 // ---------- scan ----------
 $('go').onclick = () => {
   const id = movieId();
-  if (!id) return alert('Не понял ссылку на фильм');
+  if (!id) return alert(t('badFilm'));
   if (!selected.size) { $('addBtn').click(); return; }
   persist();
   if (es) es.close();
@@ -908,8 +1030,8 @@ $('go').onclick = () => {
   const finish = (err) => {
     if (es) es.close();
     es = null; $('go').disabled = false;
-    scan.finished = true; const t = (performance.now() - scan.t0) / 1000;
-    scan.secs = t < 10 ? fmtN(Math.max(0.1, t).toFixed(1)) : Math.round(t);
+    scan.finished = true; const secs = (performance.now() - scan.t0) / 1000;
+    scan.secs = secs < 10 ? Math.max(0.1, secs).toFixed(1) : Math.round(secs);
     if (err) scan.error = err;
     refreshStats();
     scheduleRender();
@@ -929,8 +1051,16 @@ $('go').onclick = () => {
   });
   es.addEventListener('progress', scheduleRender);
   es.addEventListener('done', () => finish());
-  es.addEventListener('fatal', (e) => finish('Ошибка: ' + JSON.parse(e.data).error));
-  es.onerror = () => { if (es) finish('Соединение прервано (или сервер занят другими поисками — попробуйте через минуту)'); };
+  es.addEventListener('fatal', (e) => finish(t('error', JSON.parse(e.data).error)));
+  es.onerror = () => { if (es) finish(t('connLost')); };
+};
+
+// ---------- language ----------
+for (const b of document.querySelectorAll('[data-lang]')) b.onclick = () => {
+  if (b.dataset.lang === lang) return;
+  lang = b.dataset.lang;
+  localStorage.setItem(LANG_KEY, lang);
+  applyStatic(); updateWhen(); buildHallOptions(); renderCinemas(); renderStats(); render();
 };
 
 loadMeta().catch(() => {});
