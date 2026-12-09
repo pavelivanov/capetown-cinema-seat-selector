@@ -8,6 +8,25 @@ node server.js        # Node 18+, no dependencies
 open http://localhost:5177
 ```
 
+## Share links
+
+All filters live in the query string, and the address bar updates as you change them, e.g.
+`/?film=dune-part-three/713&c=10&n=4&rows=6-8&tol=3&hall=IMAX&d=2026-12-20..2026-12-24&show=10-698864`.
+
+| Key | Meaning |
+|---|---|
+| `film` | `slug/id` from the Ster-Kinekor URL (or just the id) |
+| `c` | cinema ids, comma-separated |
+| `n`, `rows`, `tol` | seats in a row, row range (`6-8`), allowed shift from centre |
+| `from=back` | count rows from the back wall |
+| `hall` | hall type (`IMAX`, `CINE PRESTIGE`, `regular`, …) |
+| `d`, `t` | date / start-time range: `from..to`, either side may be empty |
+| `all=1`, `wc=1` | show days without matches; allow wheelchair spaces |
+| `show` | the show open on the right |
+
+A link with filters overrides the browser's saved settings (missing keys = defaults) and starts the search
+by itself. "Скопировать ссылку" copies the current link.
+
 ## Deployment
 
 Live at **https://capetown-cinema-seat-selector.up.railway.app** (Railway project `capetown-cinema-seat-selector`).

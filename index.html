@@ -161,6 +161,9 @@
   .fresh { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
   .book { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 8px; background: var(--accent); color: #1A1406 !important; font-weight: 600; text-decoration: none; }
   .book:hover { background: #FFC85A; }
+  .d-act { display: flex; flex-wrap: wrap; gap: 8px; }
+  .share { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; background: var(--field); border: 1px solid var(--field-line); color: var(--text); font-weight: 500; }
+  .share:hover { border-color: #3A4250; }
   .placeholder { padding: 40px 24px; color: var(--muted); text-align: center; font-size: 14px; }
 </style>
 </head>
@@ -261,6 +264,31 @@ const $ = (id) => document.getElementById(id);
 const BASE = 'https://www.sterkinekor.com';
 const LS = 'seatfinder.v1'; // kept from the old name so saved settings survive
 const saved = JSON.parse(localStorage.getItem(LS) || '{}');
+
+// ---------- URL ⇄ filters ----------
+// Every filter lives in the query string, so the address bar is always a link to the same search.
+// A link with filters overrides this browser's saved settings; a missing key means the default.
+const QS = new URLSearchParams(location.search);
+const URL_KEYS = ['film', 'c', 'n', 'rows', 'from', 'tol', 'hall', 'd', 't', 'all', 'wc', 'show'];
+const fromUrl = URL_KEYS.some((k) => QS.has(k));
+function parseUrl() {
+  const o = { onlyOk: QS.get('all') !== '1', wheel: QS.get('wc') === '1' };
+  const f = QS.get('film');
+  if (f) o.movie = f.includes('/') ? `${BASE}/f/${f}` : f;
+  if (QS.has('c')) o.cinemas = QS.get('c').split(',').map(Number).filter(Boolean);
+  if (QS.has('n')) o.seats = +QS.get('n');
+  if (QS.has('rows')) { const [a, b] = QS.get('rows').split('-'); o.rowFrom = a; o.rowTo = b || a; }
+  o.rowMode = QS.get('from') === 'back' ? 'back' : 'screen';
+  if (QS.has('tol')) o.tol = QS.get('tol');
+  o.format = QS.get('hall') || '';
+  const [df = '', dt = ''] = (QS.get('d') || '').split('..');
+  const [tf = '', tt = ''] = (QS.get('t') || '').split('..');
+  Object.assign(o, { dateFrom: df, dateTo: dt, timeFrom: tf, timeTo: tt });
+  return o;
+}
+const init = fromUrl ? parseUrl() : saved;
+let sharedShow = fromUrl ? QS.get('show') : null; // a shared link opens the same show
+
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const plural = (n, one, few, many) => {
   const a = Math.abs(n) % 100, b = a % 10;
@@ -271,17 +299,18 @@ let shows = [];          // streamed show objects (with seats)
 let es = null;
 let availability = [];
 let movies = [];
-let selected = new Set(saved.cinemas || []);
-let seats = Math.min(10, Math.max(1, +saved.seats || 4));
+let selected = new Set(init.cinemas || []);
+let seats = Math.min(10, Math.max(1, +init.seats || 4));
 let scan = null;         // { t0, done, total, finished, secs, error }
 let sel = null;          // selected showId
 let userPicked = false;
 let variant = 0;         // index into the selected show's chip list
 let showAllDays = false;
+let copiedUntil = 0;
 
 const FIELDS = ['rowFrom', 'rowTo', 'tol', 'rowMode', 'movie', 'dateFrom', 'dateTo', 'timeFrom', 'timeTo'];
-for (const k of FIELDS) if (saved[k] != null) $(k).value = saved[k];
-for (const k of ['wheel', 'onlyOk']) if (saved[k] != null) $(k).checked = saved[k];
+for (const k of FIELDS) if (init[k] != null) $(k).value = init[k];
+for (const k of ['wheel', 'onlyOk']) if (init[k] != null) $(k).checked = init[k];
 $('seatsV').textContent = seats;
 
 function params() {
@@ -295,11 +324,40 @@ function params() {
     onlyOk: $('onlyOk').checked,
   };
 }
+// until the hall list arrives the select is empty: report the wanted value, not ''
+const hallValue = () => ($('format').options.length > 1 ? $('format').value : init.format || '');
 function persist() {
-  const p = { cinemas: [...selected], format: $('format').value, seats };
+  const p = { cinemas: [...selected], format: hallValue(), seats };
   for (const k of FIELDS) p[k] = $(k).value;
   for (const k of ['wheel', 'onlyOk']) p[k] = $(k).checked;
   localStorage.setItem(LS, JSON.stringify(p));
+  updateUrl();
+}
+function shareUrl() {
+  const q = [];
+  const add = (k, v) => q.push(k + '=' + encodeURIComponent(v).replace(/%2C/g, ',').replace(/%2F/g, '/').replace(/%3A/g, ':'));
+  const film = $('movie').value.trim();
+  const path = (film.match(/\/f\/([^/?#]+\/\d+)/) || [])[1];
+  if (path || movieId()) add('film', path || movieId());
+  if (selected.size) add('c', [...selected].sort((a, b) => a - b).join(','));
+  add('n', seats);
+  const p = params();
+  add('rows', p.from === p.to ? p.from : `${p.from}-${p.to}`);
+  if (p.mode === 'back') add('from', 'back');
+  add('tol', p.tol);
+  if (hallValue()) add('hall', hallValue());
+  const d = [$('dateFrom').value, $('dateTo').value], t = [$('timeFrom').value, $('timeTo').value];
+  if (d[0] || d[1]) add('d', d.join('..'));
+  if (t[0] || t[1]) add('t', t.join('..'));
+  if (!p.onlyOk) add('all', 1);
+  if (p.wheel) add('wc', 1);
+  const show = sharedShow || (userPicked && sel);
+  if (show) add('show', show);
+  return location.origin + location.pathname + (q.length ? '?' + q.join('&') : '');
+}
+function updateUrl() {
+  const u = shareUrl();
+  if (u !== location.href) history.replaceState(null, '', u);
 }
 const movieId = () => (String($('movie').value).match(/(\d+)\s*\/?\s*(\?.*)?$/) || [])[1];
 
@@ -379,11 +437,12 @@ async function loadCinemas() {
   selected = new Set([...selected].filter((x) => valid.has(x)));
   // "2D"/"3D" is the projection and is on every show — the hall type is the rest (IMAX, CINE PRESTIGE…)
   const halls = [...new Set(availability.flatMap((l) => l.halls))].filter((h) => h !== 'regular').sort();
-  const want = $('format').options.length > 1 ? $('format').value : saved.format; // keep choice across refreshes
+  const want = hallValue(); // keep choice across refreshes
   $('format').innerHTML = '<option value="">Любой</option><option value="regular">Обычный</option>' +
     halls.map((t) => `<option value="${esc(t)}">${esc(HALL_SHORT[t] || t)}</option>`).join('');
   if (want === 'regular' || halls.includes(want)) $('format').value = want;
   renderCinemas();
+  updateUrl();
 }
 function renderFilmInfo() {
   const el = $('filmInfo');
@@ -744,7 +803,10 @@ function render() {
     const t = s.stale ? `Схема из кэша, ${m} мин назад — обновляется` : m < 1 ? 'Схема обновлена только что' : `Схема обновлена ${m} мин назад`;
     fresh = `<span class="fresh" style="color:${c}"><span class="dot" style="background:${c}"></span>${t}</span>`;
   }
-  right += `<div class="d-foot">${fresh || '<span></span>'}<a class="book" href="${BASE}/booking/seatmap/${encodeURIComponent(s.showId)}" target="_blank" rel="noopener">Забронировать на сайте<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>`;
+  const copied = Date.now() < copiedUntil;
+  right += `<div class="d-foot">${fresh || '<span></span>'}<span class="d-act"><button type="button" class="share" id="share" aria-live="polite">${copied
+    ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Ссылка скопирована'
+    : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>Скопировать ссылку'}</button><a class="book" href="${BASE}/booking/seatmap/${encodeURIComponent(s.showId)}" target="_blank" rel="noopener">Забронировать на сайте<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></span></div>`;
 
   // keep focus on the control the user was using across the rebuild
   const f = document.activeElement;
@@ -761,13 +823,13 @@ function step(dir, okList) {
   if (!okList.length) return;
   let i = okList.findIndex((x) => x.showId === sel);
   i = i < 0 ? (dir > 0 ? 0 : okList.length - 1) : (i + dir + okList.length) % okList.length;
-  sel = okList[i].showId; userPicked = true; variant = 0;
-  render();
+  sel = okList[i].showId; userPicked = true; variant = 0; sharedShow = null;
+  render(); updateUrl();
 }
 $('results').onclick = (e) => {
   const c = e.target.closest('[data-pick]');
   if (c) {
-    sel = c.dataset.pick; userPicked = true; variant = 0; render();
+    sel = c.dataset.pick; userPicked = true; variant = 0; sharedShow = null; render(); updateUrl();
     // on narrow screens the columns stack: bring the picked show into view
     const d = document.querySelector('.detail');
     if (d && d.getBoundingClientRect().top > window.innerHeight * 0.6) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -775,8 +837,19 @@ $('results').onclick = (e) => {
   }
   const v = e.target.closest('[data-var]');
   if (v) { variant = +v.dataset.var; render(); return; }
-  if (e.target.closest('#toggleDays')) { showAllDays = !showAllDays; render(); }
+  if (e.target.closest('#toggleDays')) { showAllDays = !showAllDays; render(); return; }
+  if (e.target.closest('#share')) copyLink();
 };
+
+async function copyLink() {
+  updateUrl();
+  const u = shareUrl();
+  try { await navigator.clipboard.writeText(u); }
+  catch { window.prompt('Скопируйте ссылку', u); return; }
+  copiedUntil = Date.now() + 2000;
+  render(); $('share')?.focus();
+  setTimeout(() => { render(); }, 2050);
+}
 
 // ---------- cache stats ----------
 // polled every 5 s only while the tab is visible; after a failure, back off up to 2 min
@@ -811,6 +884,7 @@ $('inc').onclick = () => setSeats(seats + 1);
 for (const id of ['rowFrom', 'rowTo', 'tol', 'rowMode', 'wheel', 'onlyOk'])
   $(id).addEventListener('input', () => { persist(); scheduleRender(); });
 $('format').addEventListener('change', persist);
+$('movie').addEventListener('input', updateUrl);
 $('movie').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('go').click(); });
 
 // ---------- scan ----------
@@ -820,10 +894,11 @@ $('go').onclick = () => {
   if (!selected.size) { $('addBtn').click(); return; }
   persist();
   if (es) es.close();
-  shows = []; sel = null; userPicked = false; variant = 0; showAllDays = false;
+  shows = []; sel = sharedShow; userPicked = !!sharedShow; sharedShow = null; variant = 0; showAllDays = false;
   scan = { t0: performance.now(), total: 0, finished: false };
   $('results').innerHTML = '';
   $('go').disabled = true;
+  updateUrl();
   render();
   const q = new URLSearchParams({
     movieId: id, locations: [...selected].join(','), hall: $('format').value,
@@ -859,7 +934,10 @@ $('go').onclick = () => {
 };
 
 loadMeta().catch(() => {});
-loadCinemas().catch(() => { cinemasLoaded = true; renderFilmInfo(); });
+loadCinemas()
+  .then(() => { if (fromUrl && selected.size) $('go').click(); })
+  .catch(() => { cinemasLoaded = true; renderFilmInfo(); });
+updateUrl();
 </script>
 </body>
 </html>
