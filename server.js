@@ -279,7 +279,11 @@ http
         res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400' });
         return res.end(FAVICON);
       }
-      if (url.pathname === '/api/stats') return json(res, { ...up.snapshot(), activeScans: scans.size });
+      if (url.pathname === '/api/stats') {
+        let seatmaps = 0;
+        for (const k of up.cache.keys()) if (k.startsWith('seat:')) seatmaps++;
+        return json(res, { ...up.snapshot(), seatmaps, activeScans: scans.size });
+      }
       res.writeHead(404).end('not found');
     } catch (e) {
       json(res, { error: String(e.message || e) }, 500);

@@ -5,156 +5,288 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cape Town Cinema Seat Selector · Ster-Kinekor</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0d0f13; --panel: #151922; --panel2: #1b202b; --line: #262c38;
-    --text: #e8ebf1; --muted: #8a93a6; --accent: #f5b942; --good: #3ddc84; --good-dim: #1f6b45;
-    --seat-taken: #262b36; --seat-free: #4a5366; --seat-free-hi: #8797b3;
+    --bg: #0D1015; --panel: #151A21; --panel-line: #252C37; --field: #0F1318; --field-line: #2A313C;
+    --text: #E6E8EB; --text2: #B8C0CC; --muted: #8B93A1; --dim: #6F7887;
+    --accent: #F5B83D; --good: #5BD69A; --seat-best: #3DDC84;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
-  header { padding: 20px 28px 8px; display: flex; align-items: baseline; gap: 14px; }
-  header h1 { margin: 0; font-size: 20px; letter-spacing: .2px; }
-  header span { color: var(--muted); }
-  main { padding: 0 28px 60px; }
-  .controls { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 14px; }
-  .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; }
-  label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+  a { color: var(--accent); } a:hover { color: #FFD27A; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  input::placeholder { color: var(--dim); }
+  input[type=number] { -moz-appearance: textfield; }
+  input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   input[type=date], input[type=time] { color-scheme: dark; }
-  input[type=number], input[type=text], input[type=date], input[type=time], select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; font: inherit; }
-  input[type=number] { width: 70px; }
-  input.movie { width: 330px; }
-  .check { display: flex; align-items: center; gap: 6px; color: var(--text); font-size: 13px; cursor: pointer; user-select: none; }
-  button { background: var(--accent); color: #1a1407; border: 0; border-radius: 8px; padding: 9px 18px; font-weight: 700; font: inherit; font-weight: 700; cursor: pointer; }
-  button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); font-weight: 500; padding: 5px 10px; }
-  button:disabled { opacity: .5; cursor: default; }
-  .cinemas { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { border: 1px solid var(--line); background: var(--panel2); border-radius: 999px; padding: 4px 10px; cursor: pointer; font-size: 12.5px; color: var(--muted); user-select: none; }
-  .chip.on { border-color: var(--accent); color: var(--text); background: #2a2414; }
-  .chip small { color: var(--accent); margin-left: 4px; font-size: 10.5px; }
-  .progress { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
-  .progress > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
-  .status { color: var(--muted); font-size: 12.5px; }
-  .hint { color: var(--muted); font-size: 12px; }
 
-  .overview { margin: 22px 0 8px; display: grid; gap: 6px; }
-  .ov-day { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: start; }
-  .ov-day b { font-weight: 600; padding-top: 3px; }
-  .ov-times { display: flex; flex-wrap: wrap; gap: 5px; }
-  .pill { font-size: 12px; padding: 3px 8px; border-radius: 6px; background: var(--panel2); color: #5d6577; border: 1px solid var(--line); cursor: default; white-space: nowrap; }
-  .pill.ok { background: var(--good-dim); color: #d8ffe9; border-color: #2c8a5b; cursor: pointer; }
-  .pill.ok:hover { background: #26845a; }
-  .pill.pending { color: var(--muted); border-style: dashed; }
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 20px 32px 40px; display: flex; flex-direction: column; gap: 16px; }
+  @media (max-width: 640px) { .wrap { padding: 16px 14px 32px; } }
 
-  h2.day { margin: 30px 0 10px; font-size: 16px; display: flex; gap: 10px; align-items: baseline; }
-  h2.day span { color: var(--muted); font-weight: 400; font-size: 13px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; scroll-margin-top: 16px; }
-  .card.flash { outline: 2px solid var(--accent); }
-  .card-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .card-h .t { font-size: 22px; font-weight: 700; }
-  .card-h .loc { color: var(--muted); text-align: right; font-size: 12.5px; }
-  .tags { display: flex; gap: 5px; }
-  .tag { font-size: 10.5px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); }
-  .tag.imax { border-color: #3b82f6; color: #93c5fd; }
-  .tag.prestige { border-color: #b98a3e; color: #f1cf8f; }
-  .pill i.hb { font-style: normal; font-size: 10.5px; opacity: .85; }
-  .best { font-size: 13px; }
-  .best b { color: var(--good); }
-  .alts { font-size: 12px; color: var(--muted); }
-  .card a { color: var(--accent); text-decoration: none; font-size: 13px; font-weight: 600; }
-  .card a:hover { text-decoration: underline; }
-  .card-f { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .age { font-size: 11.5px; color: var(--muted); }
-  .age.stale { color: var(--accent); }
-  #cacheStats { margin-left: auto; font-size: 12px; color: var(--muted); }
-  #cacheStats.paused { color: #ff7a7a; }
-  svg.hall { width: 100%; height: auto; background: #10131a; border-radius: 8px; }
-  .misses { margin-top: 10px; color: var(--muted); font-size: 12.5px; }
-  .misses .pill { margin: 2px; display: inline-block; }
-  .empty { color: var(--muted); padding: 30px 0; }
-  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); align-items: center; }
-  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand > div { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 13px; }
+  #cacheStats { color: var(--muted); font-size: 12px; }
+  #cacheStats.paused { color: #FF8A7A; }
+
+  .panel { background: var(--panel); border: 1px solid var(--panel-line); border-radius: 14px; }
+  .search { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .fields { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+  .fld { display: flex; flex-direction: column; gap: 6px; }
+  .lbl { font-size: 12px; color: var(--muted); }
+  .ctl { height: 40px; background: var(--field); border: 1px solid var(--field-line); border-radius: 8px; }
+  input.ctl { padding: 0 12px; font-size: 13px; min-width: 0; }
+  input.num { width: 44px; padding: 0; text-align: center; font-size: 14px; }
+  select.ctl { padding: 0 8px; font-size: 13px; }
+  .film { flex: 1 1 300px; min-width: 0; }
+  .film .lbl-row { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+  .film .lbl-row span:last-child { color: var(--good); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .film .lbl-row span.warn { color: var(--accent); }
+  .film .lbl-row span.wait { color: var(--muted); }
+  .film input { width: 100%; }
+  .stepper { display: flex; align-items: center; }
+  .stepper button { width: 36px; height: 38px; background: none; border: 0; font-size: 18px; color: var(--text2); }
+  .stepper span { min-width: 22px; text-align: center; font-weight: 600; }
+  .inline { display: flex; align-items: center; gap: 6px; }
+  .dash { color: var(--dim); }
+  .pickbtn { display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 13px; white-space: nowrap; }
+  .go { height: 40px; display: flex; align-items: center; gap: 8px; background: var(--accent); color: #1A1406; border: 0; border-radius: 8px; padding: 0 20px; font-weight: 600; }
+  .go:disabled { opacity: .55; }
+
+  .cinemas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; border-top: 1px solid #222832; padding-top: 14px; }
+  .cchip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 4px 0 12px; border: 1px solid var(--accent); background: rgba(245,184,61,0.10); border-radius: 999px; font-size: 13px; white-space: nowrap; }
+  .cchip small { font-size: 11px; color: var(--accent); }
+  .cchip button { width: 24px; height: 24px; border: 0; background: none; border-radius: 999px; display: grid; place-items: center; }
+  .cchip button:hover { background: rgba(255,255,255,.08); }
+  .addc { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px dashed #3A4250; background: none; border-radius: 999px; font-size: 13px; color: var(--text2); }
+  .linkbtn { height: 32px; padding: 0 10px; border: 0; background: none; font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+  .linkbtn:hover { color: var(--text); }
+  .grow { flex: 1 1 auto; }
+  .check { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text2); cursor: pointer; }
+  .check input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
+
+  /* popovers */
+  .pop-anchor { position: relative; }
+  .pop { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; background: #1A2029; border: 1px solid #2E3642; border-radius: 12px; padding: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.45); display: none; }
+  .pop.open { display: block; }
+  .pop .row { display: flex; align-items: center; gap: 8px; }
+  .pop .row input { height: 36px; background: var(--field); border: 1px solid var(--field-line); border-radius: 8px; padding: 0 8px; font-size: 13px; }
+  .pop .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px; }
+  .pop .foot button { background: none; border: 0; color: var(--muted); font-size: 13px; padding: 4px 2px; text-decoration: underline; text-underline-offset: 3px; }
+  .pop .foot button.done { color: var(--text); text-decoration: none; font-weight: 600; }
+  .cpop { width: 320px; max-width: calc(100vw - 40px); padding: 8px; }
+  .cpop input { width: 100%; height: 36px; background: var(--field); border: 1px solid var(--field-line); border-radius: 8px; padding: 0 10px; font-size: 13px; margin-bottom: 6px; }
+  .cpop ul { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow-y: auto; }
+  .cpop li button { width: 100%; display: flex; justify-content: space-between; gap: 8px; align-items: center; min-height: 36px; padding: 0 10px; background: none; border: 0; border-radius: 6px; text-align: left; font-size: 13px; }
+  .cpop li button:hover, .cpop li button:focus-visible { background: #252C37; }
+  .cpop li small { color: var(--accent); font-size: 11px; white-space: nowrap; }
+  .cpop .empty { color: var(--muted); font-size: 13px; padding: 8px 10px; }
+  .cpop .foot { padding: 0 4px 2px; }
+
+  .status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 13px; color: var(--text2); min-height: 20px; }
+  .status b { color: var(--text); }
+  .status .ok { display: inline-flex; align-items: center; gap: 6px; color: var(--good); }
+  .status .run { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); }
+  .status .err { color: #FF8A7A; }
+  .status .note { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+  .dot { width: 7px; height: 7px; border-radius: 99px; background: var(--accent); flex: none; }
+  .spin { width: 12px; height: 12px; border-radius: 99px; border: 2px solid rgba(245,184,61,.3); border-top-color: var(--accent); animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .bar { height: 2px; background: #222832; border-radius: 2px; overflow: hidden; margin-top: -10px; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+
+  .results { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+  .shows { flex: 1 1 500px; max-width: 540px; min-width: 0; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .shows-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  h2 { margin: 0; font-size: 15px; font-weight: 600; }
+  .shows-h span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .collapse { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px dashed #333B48; background: none; border-radius: 8px; font-size: 13px; color: var(--muted); text-align: left; }
+  .collapse span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .collapse span:last-child { color: var(--text); font-weight: 500; flex: none; }
+  .day { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 6px; }
+  .day-l { display: flex; flex-direction: column; justify-content: center; line-height: 1.25; }
+  .day-l b { font-weight: 600; font-size: 13px; }
+  .day-l span { font-size: 12px; color: var(--muted); }
+  .cells { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .cell { min-height: 52px; min-width: 0; padding: 6px 8px; border-radius: 8px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; text-align: left; background: transparent; border: 1px dashed var(--field-line); }
+  .cell .t { font-size: 14px; font-weight: 600; color: var(--dim); white-space: nowrap; }
+  .cell .t small { font-size: 10px; font-weight: 600; margin-left: 4px; color: inherit; opacity: .8; letter-spacing: .02em; }
+  .cell .s { font-size: 11px; color: #5C6573; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .cell.has { background: #16261E; border: 1px solid #2B5A43; }
+  .cell.has .t { color: var(--text); }
+  .cell.has .s { color: var(--good); }
+  .cell.wait .s { color: var(--muted); }
+  .cell.sel { border: 2px solid var(--accent); padding: 5px 7px; background: #1B1A14; }
+  .cell.has.sel { background: #1E2A1F; }
+
+  .detail { flex: 999 1 640px; min-width: 0; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 18px; }
+  @media (max-width: 640px) { .detail { padding: 16px; } }
+  .d-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .d-head .when { font-size: 13px; color: var(--muted); }
+  .d-time { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
+  .d-time > span:first-child { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge { font-size: 12px; padding: 3px 8px; border-radius: 6px; background: #222832; color: var(--text2); white-space: nowrap; }
+  .badge.imax { background: none; border: 1px solid #4A7BD0; color: #8DB4F5; padding: 2px 7px; }
+  .badge.prestige { background: none; border: 1px solid #9C7A3C; color: #F1CF8F; padding: 2px 7px; }
+  .badge.hall { background: none; border: 1px solid #3A4250; color: var(--text2); padding: 2px 7px; }
+  .nav { display: flex; align-items: center; gap: 6px; }
+  .nav button { width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--field-line); background: var(--field); display: grid; place-items: center; }
+  .nav button:disabled { opacity: .4; }
+  .nav span { font-size: 12px; color: var(--muted); min-width: 44px; text-align: center; }
+  .answer { font-size: 18px; font-weight: 600; line-height: 1.35; }
+  .answer em { font-style: normal; color: var(--good); }
+  .answer small { color: var(--muted); font-weight: 400; font-size: 15px; }
+  .vars { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+  .vars > span { font-size: 12px; color: var(--muted); }
+  .vchip { height: 34px; padding: 0 12px; border-radius: 999px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; background: transparent; border: 1px solid #2B5A43; color: #B8E9CF; }
+  .vchip b { font-weight: 600; }
+  .vchip i { font-style: normal; opacity: .75; }
+  .vchip.on { background: var(--seat-best); border-color: var(--seat-best); color: #0B1A12; }
+  .novars { font-size: 15px; color: var(--text2); background: #1B2028; border-radius: 8px; padding: 12px 14px; }
+  .map { background: var(--field); border: 1px solid #222832; border-radius: 12px; padding: 18px 16px 16px; display: flex; flex-direction: column; align-items: center; gap: 4px; overflow-x: auto; }
+  .map .screen-t { font-size: 10px; letter-spacing: 0.3em; color: var(--dim); margin-bottom: 10px; }
+  .map svg.hall { display: block; height: auto; }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin-top: 14px; font-size: 12px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 14px; height: 12px; border-radius: 3px; display: inline-block; }
+  .d-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .fresh { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+  .book { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 8px; background: var(--accent); color: #1A1406 !important; font-weight: 600; text-decoration: none; }
+  .book:hover { background: #FFC85A; }
+  .placeholder { padding: 40px 24px; color: var(--muted); text-align: center; font-size: 14px; }
 </style>
 </head>
 <body>
+<div class="wrap">
+
 <header>
-  <h1>🎬 Cape Town Cinema Seat Selector</h1>
-  <span>все дни и сеансы Ster-Kinekor с хорошими местами</span>
-  <span id="cacheStats"></span>
+  <div class="brand">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F5B83D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M9 9h6M9 13h4"/></svg>
+    <div><h1>Cape Town Cinema Seat Selector</h1><span class="sub">лучшие места на все сеансы Ster-Kinekor</span></div>
+  </div>
+  <div id="cacheStats"></div>
 </header>
-<main>
-  <div class="controls">
-    <div class="row">
-      <label class="f">Фильм (ссылка или ID)
-        <input class="movie" id="movie" type="text" list="movies" value="https://www.sterkinekor.com/f/dune-part-three/713">
-        <datalist id="movies"></datalist>
-      </label>
-      <label class="f">Мест подряд <input id="seats" type="number" min="1" max="10" value="4"></label>
-      <label class="f">Ряд от <input id="rowFrom" type="number" min="1" max="40" value="6"></label>
-      <label class="f">Ряд до <input id="rowTo" type="number" min="1" max="40" value="8"></label>
-      <label class="f">Сдвиг от центра, мест ± <input id="tol" type="number" min="0" max="15" value="3"></label>
-      <label class="f">Считать ряды
-        <select id="rowMode"><option value="screen">от экрана</option><option value="back">от задней стены</option></select>
-      </label>
-      <div style="display:flex;flex-direction:column;gap:6px">
-        <label class="check"><input type="checkbox" id="wheel"> места для колясок</label>
-        <label class="check"><input type="checkbox" id="onlyOk" checked> только с вариантами</label>
+
+<section class="panel search" aria-label="Параметры поиска">
+  <div class="fields">
+    <div class="fld film">
+      <div class="lbl-row"><label for="movie" class="lbl">Фильм</label><span id="filmInfo" class="wait">загрузка…</span></div>
+      <input id="movie" class="ctl" list="movies" value="https://www.sterkinekor.com/f/dune-part-three/713" placeholder="Ссылка на фильм или его ID">
+      <datalist id="movies"></datalist>
+    </div>
+    <div class="fld">
+      <span class="lbl">Мест подряд</span>
+      <div class="ctl stepper">
+        <button type="button" id="dec" aria-label="Меньше мест">−</button>
+        <span id="seatsV" aria-live="polite">4</span>
+        <button type="button" id="inc" aria-label="Больше мест">+</button>
       </div>
-      <button id="go">Искать</button>
     </div>
-    <div class="row">
-      <label class="f">Тип зала
-        <select id="format"><option value="">любой</option></select>
-      </label>
-      <label class="f">Даты с <input id="dateFrom" type="date"></label>
-      <label class="f">по <input id="dateTo" type="date"></label>
-      <label class="f">Начало с <input id="timeFrom" type="time"></label>
-      <label class="f">до <input id="timeTo" type="time"></label>
-      <span class="hint" style="padding-bottom:8px">Фильтры сокращают число загружаемых схем (каждая ~1 с на стороне сайта).</span>
-    </div>
-    <div>
-      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">
-        <span class="hint" id="cinemaHint">Кинотеатры: загрузка…</span>
-        <span style="display:flex;gap:6px"><button class="ghost" id="selAll">все</button><button class="ghost" id="selImax">IMAX-залы</button><button class="ghost" id="selNone">сброс</button></span>
+    <div class="fld">
+      <span class="lbl">Ряды</span>
+      <div class="inline">
+        <input id="rowFrom" class="ctl num" type="number" min="1" max="40" value="6" aria-label="Ряд от">
+        <span class="dash">–</span>
+        <input id="rowTo" class="ctl num" type="number" min="1" max="40" value="8" aria-label="Ряд до">
+        <select id="rowMode" class="ctl" aria-label="Считать ряды"><option value="screen">от экрана</option><option value="back">от конца</option></select>
       </div>
-      <div class="cinemas" id="cinemas"></div>
     </div>
-    <div class="progress"><i id="bar"></i></div>
-    <div class="row" style="justify-content:space-between">
-      <span class="status" id="status">Выберите кинотеатры и нажмите «Искать». Параметры мест можно менять после поиска — пересчёт мгновенный.</span>
-      <span class="legend">
-        <span><i style="background:var(--good)"></i>лучший блок</span>
-        <span><i style="background:transparent;outline:2px solid var(--good);outline-offset:-2px"></i>другие варианты</span>
-        <span><i style="background:var(--seat-free-hi)"></i>свободно</span>
-        <span><i style="background:var(--seat-taken)"></i>занято</span>
-      </span>
+    <div class="fld">
+      <label for="tol" class="lbl">От центра, ±</label>
+      <input id="tol" class="ctl num" type="number" min="0" max="15" value="3" style="width:64px">
     </div>
+    <div class="fld">
+      <label for="format" class="lbl">Зал</label>
+      <select id="format" class="ctl" style="padding:0 10px"><option value="">Любой</option></select>
+    </div>
+    <div class="fld">
+      <span class="lbl">Когда</span>
+      <div class="inline">
+        <div class="pop-anchor">
+          <button type="button" class="ctl pickbtn" id="dateBtn" aria-haspopup="dialog" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B93A1" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="dateLbl">Все даты</span></button>
+          <div class="pop" id="datePop" role="dialog" aria-label="Даты">
+            <div class="row"><input id="dateFrom" type="date" aria-label="С даты"><span class="dash">–</span><input id="dateTo" type="date" aria-label="По дату"></div>
+            <div class="foot"><button type="button" data-reset="date">Все даты</button><button type="button" class="done" data-close>Готово</button></div>
+          </div>
+        </div>
+        <div class="pop-anchor">
+          <button type="button" class="ctl pickbtn" id="timeBtn" aria-haspopup="dialog" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B93A1" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="timeLbl">Любое время</span></button>
+          <div class="pop" id="timePop" role="dialog" aria-label="Время начала">
+            <div class="row"><input id="timeFrom" type="time" aria-label="Начало с"><span class="dash">–</span><input id="timeTo" type="time" aria-label="Начало до"></div>
+            <div class="foot"><button type="button" data-reset="time">Любое время</button><button type="button" class="done" data-close>Готово</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="go" id="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Искать</button>
   </div>
 
-  <div class="overview" id="overview"></div>
-  <div id="results"></div>
-</main>
+  <div class="cinemas">
+    <span class="lbl" style="font-size:12px;margin-right:4px">Кинотеатры</span>
+    <span id="chips" style="display:contents"></span>
+    <div class="pop-anchor">
+      <button type="button" class="addc" id="addBtn" aria-haspopup="dialog" aria-expanded="false"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span id="addLbl">Добавить кинотеатр</span></button>
+      <div class="pop cpop" id="addPop" role="dialog" aria-label="Добавить кинотеатр">
+        <input id="cSearch" type="search" placeholder="Найти кинотеатр" aria-label="Найти кинотеатр" autocomplete="off">
+        <ul id="cList"></ul>
+        <div class="foot"><button type="button" id="selAll">Выбрать все</button><button type="button" id="selNone">Убрать все</button></div>
+      </div>
+    </div>
+    <button type="button" class="linkbtn" id="selImax" hidden></button>
+    <div class="grow"></div>
+    <label class="check"><input type="checkbox" id="onlyOk" checked>Только с подходящими местами</label>
+    <label class="check"><input type="checkbox" id="wheel">Места для колясок</label>
+  </div>
+</section>
+
+<div class="status" role="status" id="status"></div>
+<div class="bar" id="barWrap" hidden><i id="bar"></i></div>
+
+<div class="results" id="results">
+  <section class="panel placeholder" style="flex:1" id="intro">Выберите кинотеатры и нажмите «Искать». Параметры мест можно менять после поиска: пересчёт мгновенный.</section>
+</div>
+
+</div>
 
 <script>
 const $ = (id) => document.getElementById(id);
 const BASE = 'https://www.sterkinekor.com';
 const LS = 'seatfinder.v1'; // kept from the old name so saved settings survive
 const saved = JSON.parse(localStorage.getItem(LS) || '{}');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const plural = (n, one, few, many) => {
+  const a = Math.abs(n) % 100, b = a % 10;
+  return a > 10 && a < 20 ? many : b === 1 ? one : b >= 2 && b <= 4 ? few : many;
+};
 
 let shows = [];          // streamed show objects (with seats)
-let expected = 0;
 let es = null;
 let availability = [];
+let movies = [];
 let selected = new Set(saved.cinemas || []);
+let seats = Math.min(10, Math.max(1, +saved.seats || 4));
+let scan = null;         // { t0, done, total, finished, secs, error }
+let sel = null;          // selected showId
+let userPicked = false;
+let variant = 0;         // index into the selected show's chip list
+let showAllDays = false;
 
-const FIELDS = ['seats', 'rowFrom', 'rowTo', 'tol', 'rowMode', 'movie', 'dateFrom', 'dateTo', 'timeFrom', 'timeTo'];
+const FIELDS = ['rowFrom', 'rowTo', 'tol', 'rowMode', 'movie', 'dateFrom', 'dateTo', 'timeFrom', 'timeTo'];
 for (const k of FIELDS) if (saved[k] != null) $(k).value = saved[k];
 for (const k of ['wheel', 'onlyOk']) if (saved[k] != null) $(k).checked = saved[k];
+$('seatsV').textContent = seats;
 
 function params() {
   return {
-    n: Math.max(1, +$('seats').value || 1),
+    n: seats,
     from: Math.max(1, +$('rowFrom').value || 1),
     to: Math.max(1, +$('rowTo').value || 1),
     tol: Math.max(0, +$('tol').value || 0),
@@ -164,54 +296,158 @@ function params() {
   };
 }
 function persist() {
-  const p = { cinemas: [...selected], format: $('format').value };
+  const p = { cinemas: [...selected], format: $('format').value, seats };
   for (const k of FIELDS) p[k] = $(k).value;
   for (const k of ['wheel', 'onlyOk']) p[k] = $(k).checked;
   localStorage.setItem(LS, JSON.stringify(p));
 }
 const movieId = () => (String($('movie').value).match(/(\d+)\s*\/?\s*(\?.*)?$/) || [])[1];
 
+// ---------- dates ----------
+const MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+const WD = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+const dObj = (d) => new Date(d + 'T12:00:00');
+const dShort = (d) => { const x = dObj(d); return `${x.getDate()} ${MON[x.getMonth()]}`; };
+const dWd = (d) => WD[dObj(d).getDay()];
+function dRange(a, b) {
+  if (!a && !b) return '';
+  if (a && !b) return 'с ' + dShort(a);
+  if (!a && b) return 'по ' + dShort(b);
+  if (a === b) return dShort(a);
+  const x = dObj(a), y = dObj(b);
+  return x.getMonth() === y.getMonth() ? `${x.getDate()} – ${dShort(b)}` : `${dShort(a)} – ${dShort(b)}`;
+}
+function updateWhen() {
+  $('dateLbl').textContent = dRange($('dateFrom').value, $('dateTo').value) || 'Все даты';
+  const tf = $('timeFrom').value, tt = $('timeTo').value;
+  $('timeLbl').textContent = tf && tt ? `${tf} – ${tt}` : tf ? 'с ' + tf : tt ? 'до ' + tt : 'Любое время';
+}
+updateWhen();
+
+// ---------- popovers ----------
+const pops = [['dateBtn', 'datePop'], ['timeBtn', 'timePop'], ['addBtn', 'addPop']];
+function closePops(except) {
+  for (const [b, p] of pops) if (p !== except) { $(p).classList.remove('open'); $(b).setAttribute('aria-expanded', 'false'); }
+}
+for (const [b, p] of pops) {
+  $(b).onclick = (e) => {
+    e.stopPropagation();
+    const open = !$(p).classList.contains('open');
+    closePops(p);
+    $(p).classList.toggle('open', open);
+    $(b).setAttribute('aria-expanded', String(open));
+    if (open) {
+      if (p === 'addPop') { $('cSearch').value = ''; renderAddList(); $('cSearch').focus(); }
+      else $(p).querySelector('input').focus();
+    }
+  };
+  $(p).onclick = (e) => e.stopPropagation();
+  $(p).addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePops(); $(b).focus(); } });
+}
+document.addEventListener('click', () => closePops());
+for (const el of document.querySelectorAll('[data-close]')) el.onclick = () => closePops();
+for (const el of document.querySelectorAll('[data-reset]')) el.onclick = () => {
+  const k = el.dataset.reset;
+  $(k + 'From').value = ''; $(k + 'To').value = '';
+  updateWhen(); persist();
+};
+for (const id of ['dateFrom', 'dateTo', 'timeFrom', 'timeTo']) $(id).addEventListener('change', () => { updateWhen(); persist(); });
+
 // ---------- cinemas ----------
+const HALL_SHORT = { 'CINE PRESTIGE': 'Prestige', 'APEX CINEMA': 'APEX', NOUVEAU: 'Nouveau' };
+const hallShort = (h) => (h === 'regular' ? '' : h.split(' + ').map((x) => HALL_SHORT[x] || x).join('+'));
+const hallBadges = (halls) => halls.filter((h) => h !== 'regular').map(hallShort).join(' · ');
+
 async function loadMeta() {
   const meta = await fetch('/api/meta').then((r) => r.json());
-  $('movies').innerHTML = meta.movies.map((m) => `<option value="${m.movieId}">${m.title}</option>`).join('');
+  movies = meta.movies || [];
+  $('movies').innerHTML = movies.map((m) => `<option value="${m.movieId}">${esc(m.title)}</option>`).join('');
+  renderFilmInfo();
 }
-let hallsComplete = true, hallsTimer = null;
+let hallsComplete = true, hallsTimer = null, cinemasLoaded = false;
 async function loadCinemas() {
   const id = movieId();
-  if (!id) return;
   clearTimeout(hallsTimer);
-  if (!availability.length) $('cinemaHint').textContent = 'Кинотеатры: загрузка…';
+  if (!id) { availability = []; cinemasLoaded = true; renderCinemas(); return; }
   const r = await fetch('/api/availability?movieId=' + id).then((r) => r.json());
   availability = r.cinemas;
+  cinemasLoaded = true;
   hallsComplete = r.complete;
   // hall types are being collected from real showtimes on the server — ask again shortly
   if (!hallsComplete) hallsTimer = setTimeout(loadCinemas, 8000);
   const valid = new Set(availability.map((l) => l.id));
   selected = new Set([...selected].filter((x) => valid.has(x)));
   // "2D"/"3D" is the projection and is on every show — the hall type is the rest (IMAX, CINE PRESTIGE…)
-  const halls = [...new Set(availability.flatMap((l) => l.halls))].sort();
+  const halls = [...new Set(availability.flatMap((l) => l.halls))].filter((h) => h !== 'regular').sort();
   const want = $('format').options.length > 1 ? $('format').value : saved.format; // keep choice across refreshes
-  $('format').innerHTML = '<option value="">любой</option><option value="regular">обычный зал</option>' +
-    halls.map((t) => `<option value="${t}">${t}</option>`).join('');
+  $('format').innerHTML = '<option value="">Любой</option><option value="regular">Обычный</option>' +
+    halls.map((t) => `<option value="${esc(t)}">${esc(HALL_SHORT[t] || t)}</option>`).join('');
   if (want === 'regular' || halls.includes(want)) $('format').value = want;
   renderCinemas();
 }
-function renderCinemas() {
-  $('cinemaHint').textContent = availability.length
-    ? `Кинотеатры с этим фильмом (${availability.length}). Выбрано: ${selected.size}` +
-      (hallsComplete ? '' : ' · типы залов уточняются по расписанию…')
-    : 'Фильм не найден ни в одном кинотеатре';
-  $('cinemas').innerHTML = availability
-    .map((l) => `<span class="chip ${selected.has(l.id) ? 'on' : ''}" data-id="${l.id}">${l.title}${
-      l.halls.map((t) => `<small>${hallShort(t)}</small>`).join('')}</span>`)
-    .join('');
+function renderFilmInfo() {
+  const el = $('filmInfo');
+  const id = movieId();
+  const title = movieTitle(id);
+  if (!id) { el.className = 'warn'; el.textContent = 'не понял ссылку'; return; }
+  if (!cinemasLoaded) { el.className = 'wait'; el.textContent = 'загрузка…'; return; }
+  if (!availability.length) { el.className = 'warn'; el.textContent = 'не идёт ни в одном кинотеатре'; return; }
+  const n = availability.length;
+  el.className = '';
+  el.textContent = `${title} · ${n} ${plural(n, 'кинотеатр', 'кинотеатра', 'кинотеатров')}` +
+    (hallsComplete ? '' : ' · залы уточняются…');
 }
-$('cinemas').onclick = (e) => {
-  const c = e.target.closest('.chip');
-  if (!c) return;
-  const id = +c.dataset.id;
-  selected.has(id) ? selected.delete(id) : selected.add(id);
+// the site's widget often has no movie list, so the title also comes from seat maps (remembered) or the URL slug
+const titles = JSON.parse(localStorage.getItem(LS + '.titles') || '{}');
+function movieTitle(id) {
+  const m = movies.find((x) => String(x.movieId) === String(id));
+  if (m) return m.title;
+  if (titles[id]) return titles[id];
+  const slug = (String($('movie').value).match(/\/f\/([^/]+)\/\d+/) || [])[1];
+  return slug ? slug.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ') : 'Фильм ' + id;
+}
+function rememberTitle(id, t) {
+  if (!t || titles[id] === t) return;
+  titles[id] = t;
+  localStorage.setItem(LS + '.titles', JSON.stringify(titles));
+  renderFilmInfo();
+}
+function renderCinemas() {
+  renderFilmInfo();
+  const x = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#E6E8EB" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  $('chips').innerHTML = availability.filter((l) => selected.has(l.id)).map((l) => {
+    const b = hallBadges(l.halls);
+    return `<span class="cchip">${esc(l.title)}${b ? ` <small>${esc(b)}</small>` : ''}<button type="button" data-rm="${l.id}" aria-label="Убрать ${esc(l.title)}">${x}</button></span>`;
+  }).join('');
+  const rest = availability.length - selected.size;
+  $('addLbl').textContent = selected.size
+    ? (rest ? `Добавить кинотеатр · ещё ${rest}` : 'Все кинотеатры выбраны')
+    : availability.length ? `Выбрать кинотеатры · ${availability.length}` : 'Кинотеатры';
+  const imax = availability.filter((l) => l.halls.includes('IMAX')).length;
+  $('selImax').hidden = !imax;
+  $('selImax').textContent = `Все IMAX-залы (${imax})`;
+  if ($('addPop').classList.contains('open')) renderAddList();
+}
+function renderAddList() {
+  const q = $('cSearch').value.trim().toLowerCase();
+  const list = availability.filter((l) => !selected.has(l.id) && (!q || l.title.toLowerCase().includes(q)));
+  $('cList').innerHTML = list.length
+    ? list.map((l) => `<li><button type="button" data-add="${l.id}"><span>${esc(l.title)}</span><small>${esc(hallBadges(l.halls))}</small></button></li>`).join('')
+    : `<li class="empty">${availability.length === selected.size ? 'Все кинотеатры уже выбраны' : 'Ничего не нашлось'}</li>`;
+}
+$('cSearch').oninput = renderAddList;
+$('cSearch').onkeydown = (e) => { if (e.key === 'Enter') { const b = $('cList').querySelector('[data-add]'); if (b) b.click(); } };
+$('cList').onclick = (e) => {
+  const b = e.target.closest('[data-add]');
+  if (!b) return;
+  selected.add(+b.dataset.add);
+  renderCinemas(); persist();
+  $('cSearch').focus();
+};
+$('chips').onclick = (e) => {
+  const b = e.target.closest('[data-rm]');
+  if (!b) return;
+  selected.delete(+b.dataset.rm);
   renderCinemas(); persist();
 };
 $('selAll').onclick = () => { selected = new Set(availability.map((l) => l.id)); renderCinemas(); persist(); };
@@ -222,13 +458,10 @@ $('selImax').onclick = () => {
   $('format').value = 'IMAX';
   renderCinemas(); persist();
 };
-$('movie').onchange = () => { persist(); loadCinemas(); };
+$('movie').onchange = () => { persist(); cinemasLoaded = false; renderFilmInfo(); loadCinemas(); };
 
 // ---------- seat analysis ----------
 // seat tuple: [x, y, w, h, row, col, state(0 free), wheelchair, id, linkedIds|0, loveSeat]
-const HALL_SHORT = { 'CINE PRESTIGE': 'Prestige', 'APEX CINEMA': 'APEX', NOUVEAU: 'Nouveau' };
-const hallShort = (h) => (h === 'regular' ? '' : h.split(' + ').map((x) => HALL_SHORT[x] || x).join('+'));
-
 function analyze(show, p) {
   if (show._key === key(p)) return show._a;
   const seats = show.seats.map(([x, y, w, h, row, col, st, wc, id, linked, love]) =>
@@ -296,143 +529,256 @@ function analyze(show, p) {
   matches.sort((a, b) => Math.abs(a.off) - Math.abs(b.off) || Math.abs(a.num - mid) - Math.abs(b.num - mid));
   const perRow = new Map();
   for (const m of matches) if (!perRow.has(m.num)) perRow.set(m.num, m);
-  const a = { seats, rows, center, pitch, minX, maxX, matches, perRow: [...perRow.values()], lo, hi };
+  // chips: best block of each row first, then the next best blocks, up to 4
+  const chips = [...perRow.values()];
+  for (const m of matches) { if (chips.length >= 4) break; if (!chips.includes(m)) chips.push(m); }
+  chips.splice(4);
+  const a = { seats, rows, center, pitch, minX, maxX, matches, chips, lo, hi };
   show._key = key(p); show._a = a;
   return a;
 }
 const key = (p) => [p.n, p.from, p.to, p.tol, p.mode, p.wheel].join('|');
 
-const offLabel = (off) => {
-  const v = Math.round(off * 2) / 2;
-  if (Math.abs(v) <= 0.5) return 'центр';
-  return (v < 0 ? '← ' : '→ ') + Math.abs(v);
-};
+const half = (off) => Math.round(off * 2) / 2;
+const fmtN = (v) => String(v).replace('.', ',');
+const shortShift = (off) => { const v = half(off); return Math.abs(v) <= 0.5 ? 'центр' : (v < 0 ? '← ' : '→ ') + fmtN(Math.abs(v)); };
+const longShift = (off) => { const v = half(off); return Math.abs(v) <= 0.5 ? 'по центру' : `${fmtN(Math.abs(v))} ${v < 0 ? 'левее' : 'правее'} центра`; };
 const seatRange = (m) => `${m.block[0].col}–${m.block[m.block.length - 1].col}`;
 
-function hallSvg(show, a) {
-  const { seats, minX, maxX } = a;
-  const maxY = Math.max(...seats.map((s) => s.y + s.h));
-  const minY = Math.min(...seats.map((s) => s.y));
-  const padX = 34, top = minY - 46;
-  const W = maxX - minX + padX * 2, H = maxY - top + 10;
-  const best = new Set(a.matches[0]?.block || []);
+// ---------- seat map ----------
+const S = 30; // px per seat pitch on screen
+function seatPath(x, y, w, h) {
+  const rt = Math.min(6, w / 3), rb = Math.min(3, w / 4);
+  return `M${x + rt} ${y}H${x + w - rt}Q${x + w} ${y} ${x + w} ${y + rt}V${y + h - rb}Q${x + w} ${y + h} ${x + w - rb} ${y + h}H${x + rb}Q${x} ${y + h} ${x} ${y + h - rb}V${y + rt}Q${x} ${y} ${x + rt} ${y}Z`;
+}
+function hallSvg(a, active) {
+  const k = S / a.pitch;
+  const LAB = 34; // label column (22) + gap (4) + band padding (8)
+  const minY = Math.min(...a.seats.map((s) => s.y));
+  const maxY = Math.max(...a.seats.map((s) => s.y + s.h));
+  const x0 = a.minX * k - LAB, W = (a.maxX - a.minX) * k + LAB * 2;
+  const y0 = minY * k - 4, H = (maxY - minY) * k + 8;
+  const best = new Set(active ? active.block : []);
   const any = new Set(a.matches.flatMap((m) => m.block));
-  const cx = (minX + maxX) / 2;
-  let out = `<svg class="hall" viewBox="${minX - padX} ${top} ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
-  out += `<path d="M ${minX + 20} ${top + 22} Q ${cx} ${top + 6} ${maxX - 20} ${top + 22}" stroke="#cfd6e4" stroke-width="3" fill="none" opacity=".7"/>`;
-  out += `<text x="${cx}" y="${top + 36}" fill="#6b7386" font-size="10" text-anchor="middle" letter-spacing="3">ЭКРАН</text>`;
-  // target band + row labels
-  a.rows.forEach((r) => {
-    const n = r.num, y = r.y, h = r.h;
-    const inBand = n != null && n >= a.lo && n <= a.hi;
-    if (inBand) out += `<rect x="${minX - padX + 2}" y="${y - 2}" width="${W - 4}" height="${h + 4}" rx="4" fill="#f5b942" opacity=".07"/>`;
-    const lbl = n == null ? '♿' : `${n}·${r.label}`;
-    out += `<text x="${minX - 6}" y="${y + h / 2 + 3.5}" font-size="9" text-anchor="end" fill="${inBand ? '#f5b942' : '#566074'}">${lbl}</text>`;
-  });
-  // love seats: draw a sofa base under each linked pair
-  const byId = new Map(seats.map((s) => [s.id, s]));
-  for (const s of seats) {
+  let out = `<svg class="hall" viewBox="${x0} ${y0} ${W} ${H}" width="${W}" style="width:100%;max-width:${Math.round(W)}px" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`;
+  for (const r of a.rows) {
+    const inBand = r.num != null && r.num >= a.lo && r.num <= a.hi;
+    const y = r.y * k, h = r.h * k;
+    if (inBand) out += `<rect x="${x0 + 0.5}" y="${y - 2}" width="${W - 1}" height="${h + 4}" rx="6" fill="rgba(245,184,61,0.07)"/>`;
+    if (r.num == null) continue;
+    const c = inBand ? '#F5B83D' : '#6F7887';
+    out += `<text x="${x0 + 8}" y="${y + h / 2 + 4}" font-size="11" font-weight="600" fill="${c}"><title>${r.num}-й ряд</title>${esc(r.label)}</text>`;
+    out += `<text x="${x0 + W - 8}" y="${y + h / 2 + 4}" font-size="11" font-weight="600" fill="${c}" text-anchor="end">${esc(r.label)}</text>`;
+  }
+  // love seats: a sofa base under each linked pair
+  const byId = new Map(a.seats.map((s) => [s.id, s]));
+  for (const s of a.seats) {
     if (!s.love || !s.linked) continue;
     const mate = byId.get(s.linked[0]);
     if (!mate || mate.x < s.x) continue;
-    out += `<rect x="${s.x}" y="${s.y + s.h - 5}" width="${mate.x + mate.w - s.x}" height="4" rx="2" fill="#c9a46a" opacity=".55"/>`;
+    out += `<rect x="${s.x * k + 1}" y="${(s.y + s.h) * k - 5}" width="${(mate.x + mate.w - s.x) * k - 2}" height="3" rx="1.5" fill="#C9A46A" opacity=".6"/>`;
   }
-  for (const s of seats) {
-    const inBand = s.num != null && s.num >= a.lo && s.num <= a.hi;
-    let fill = s.free ? (inBand ? 'var(--seat-free-hi)' : 'var(--seat-free)') : 'var(--seat-taken)';
-    let stroke = 'none';
-    if (best.has(s)) fill = 'var(--good)';
-    else if (any.has(s)) stroke = 'var(--good)';
-    out += `<rect x="${s.x + 2}" y="${s.y + 2}" width="${s.w - 4}" height="${s.h - 4}" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="2.5"><title>Ряд ${s.row}${s.num != null ? ` (${s.num}-й)` : ''}, место ${s.col}${s.wc ? ' ♿' : ''}${s.love ? ' · диван на двоих' : ''}${s.free ? '' : ' — занято'}</title></rect>`;
-    if (s.wc) out += `<text x="${s.x + s.w / 2}" y="${s.y + s.h / 2 + 4}" font-size="10" text-anchor="middle" fill="#10131a" pointer-events="none">♿</text>`;
+  for (const s of a.seats) {
+    const w = Math.max(6, s.w * k - 4), h = Math.max(6, Math.min(s.h * k - 6, w * 0.85));
+    const x = s.x * k + (s.w * k - w) / 2, y = s.y * k + (s.h * k - h) / 2;
+    let st = !s.free ? 'taken' : best.has(s) ? 'best' : any.has(s) ? 'alt' : 'free';
+    const tip = `${s.row}${s.col}${s.num != null ? ` · ${s.num}-й ряд` : ''}${s.wc ? ' · для коляски' : ''}${s.love ? ' · диван на двоих' : ''} · ` +
+      { best: 'выбранный вариант', alt: 'другой вариант', free: 'свободно', taken: 'занято' }[st];
+    if (st === 'best') out += `<path d="${seatPath(x, y, w, h)}" fill="#3DDC84"><title>${esc(tip)}</title></path>`;
+    else if (st === 'alt') out += `<path d="${seatPath(x + 1, y + 1, w - 2, h - 2)}" fill="#1A2A22" stroke="#3DDC84" stroke-width="2"><title>${esc(tip)}</title></path>`;
+    else if (st === 'free') out += `<path d="${seatPath(x, y, w, h)}" fill="#5A6577"><title>${esc(tip)}</title></path>`;
+    else out += `<path d="${seatPath(x + 0.5, y + 0.5, w - 1, h - 1)}" fill="#232A35" stroke="#2E3642" stroke-width="1"><title>${esc(tip)}</title></path>`;
+    if (s.wc) {
+      const cx = x + w / 2, cy = y + h / 2, ic = st === 'free' || st === 'best' ? '#0F1318' : '#8B93A1';
+      out += `<g fill="none" stroke="${ic}" stroke-width="1.4" stroke-linecap="round" pointer-events="none"><circle cx="${cx - 1}" cy="${cy + 2.5}" r="3.2"/><path d="M${cx - 1} ${cy - 3.5}v4h4l1.5 3"/></g><circle cx="${cx - 1}" cy="${cy - 5.5}" r="1.1" fill="${ic}" pointer-events="none"/>`;
+    }
   }
   return out + '</svg>';
 }
 
 // ---------- rendering ----------
-const fmtDay = (d) => new Date(d + 'T12:00:00').toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short' });
 let renderQueued = false;
 function scheduleRender() {
   if (renderQueued) return;
   renderQueued = true;
-  // full re-render of a few hundred SVG halls costs ~200 ms, so batch streamed updates
-  setTimeout(() => requestAnimationFrame(() => { renderQueued = false; render(); }), es ? 400 : 0);
+  // streamed updates are batched so the page isn't rebuilt for every seat map
+  setTimeout(() => requestAnimationFrame(() => { renderQueued = false; render(); }), es ? 300 : 0);
+}
+
+const isOk = (s, p) => s.seats && analyze(s, p).matches.length > 0;
+const order = (a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time) || a.location.localeCompare(b.location);
+
+function renderStatus(p) {
+  const el = $('status');
+  if (!scan) { el.innerHTML = ''; $('barWrap').hidden = true; return; }
+  const loaded = shows.filter((s) => s.seats).length;
+  const ok = shows.filter((s) => isOk(s, p)).length;
+  const stale = shows.filter((s) => s.stale).length;
+  let h = '';
+  if (scan.error) h += `<span class="err">${esc(scan.error)}</span>`;
+  else if (scan.finished) h += `<span class="ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Готово за ${scan.secs} с</span>`;
+  else h += `<span class="run"><span class="spin" aria-hidden="true"></span>${scan.total ? `Загружаю схемы залов: ${loaded} / ${scan.total}` : 'Собираю расписание…'}</span>`;
+  if (shows.length) {
+    h += `<span><b>${shows.length}</b> ${plural(shows.length, 'сеанс', 'сеанса', 'сеансов')}</span>`;
+    h += `<span><b style="color:var(--good)">${ok}</b> с подходящими местами</span>`;
+  }
+  if (stale) h += `<span class="note"><span class="dot"></span>${stale} ${plural(stale, 'схема старше', 'схемы старше', 'схем старше')} 3 мин — обновляются в фоне</span>`;
+  h += '<span class="grow"></span><span style="color:var(--muted);font-size:12px">Места могут уйти — проверьте перед покупкой</span>';
+  el.innerHTML = h;
+  $('barWrap').hidden = scan.finished || !!scan.error || !scan.total;
+  $('bar').style.width = scan.total ? (100 * loaded / scan.total) + '%' : '0';
 }
 
 function render() {
   const p = params();
-  const byDay = new Map();
-  for (const s of shows) (byDay.get(s.date) || byDay.set(s.date, []).get(s.date)).push(s);
-  const days = [...byDay.keys()].sort();
-
-  // overview
-  // label a show so two halls of one cinema at the same time never look identical
-  const clash = new Map();
-  for (const s of shows) { const k = [s.date, s.time, s.locationId, s.hall].join('|'); clash.set(k, (clash.get(k) || 0) + 1); }
-  const label = (s, withLoc) => {
-    const parts = [s.time];
-    if (withLoc) parts.push(s.location);
-    const h = hallShort(s.hall);
-    if (h) parts.push(`<i class="hb">${h}</i>`);
-    if (clash.get([s.date, s.time, s.locationId, s.hall].join('|')) > 1) parts.push(s.screen);
-    return parts.join(' · ');
-  };
-  $('overview').innerHTML = days.map((d) => {
-    const pills = byDay.get(d).sort((a, b) => a.time.localeCompare(b.time)).map((s) => {
-      const loc = label(s, selected.size > 1).slice(s.time.length);
-      if (s.error) return `<span class="pill" title="${s.error}">${s.time}${loc} ⚠</span>`;
-      if (!s.seats) return `<span class="pill pending">${s.time}${loc} …</span>`;
-      const a = analyze(s, p);
-      return a.matches.length
-        ? `<span class="pill ok" data-go="${s.showId}" title="${a.matches.length} вариантов">${s.time}${loc} <b>✓</b></span>`
-        : `<span class="pill">${s.time}${loc}</span>`;
-    }).join('');
-    return `<div class="ov-day"><b>${fmtDay(d)}</b><div class="ov-times">${pills}</div></div>`;
-  }).join('');
-
-  // detail cards
-  let html = '';
-  for (const d of days) {
-    const list = byDay.get(d).filter((s) => s.seats).sort((a, b) => a.time.localeCompare(b.time) || a.location.localeCompare(b.location));
-    const ok = list.filter((s) => analyze(s, p).matches.length);
-    const miss = list.filter((s) => !analyze(s, p).matches.length);
-    const shown = p.onlyOk ? ok : list;
-    if (!shown.length && p.onlyOk) continue;
-    html += `<h2 class="day">${fmtDay(d)} <span>${ok.length} из ${list.length} сеансов с вариантами</span></h2><div class="grid">`;
-    for (const s of shown) html += card(s, analyze(s, p));
-    html += '</div>';
-    if (p.onlyOk && miss.length)
-      html += `<div class="misses">Нет мест: ${miss.map((s) => `<span class="pill">${label(s, true)}</span>`).join('')}</div>`;
+  renderStatus(p);
+  if (!scan) return;
+  if (!shows.length) {
+    $('results').innerHTML = scan.finished || scan.error
+      ? `<section class="panel placeholder" style="flex:1">${scan.error ? 'Поиск не удался.' : 'По этим фильтрам сеансов нет. Попробуйте другие даты, время или тип зала.'}</section>`
+      : '';
+    return;
   }
-  if (!html && shows.length) html = `<div class="empty">Нет сеансов с ${p.n} местами подряд в рядах ${p.from}–${p.to} (±${p.tol} от центра). Попробуйте расширить сдвиг или ряды.</div>`;
-  $('results').innerHTML = html;
-}
+  const list = [...shows].sort(order);
+  const okList = list.filter((s) => isOk(s, p));
+  // keep the user's pick; otherwise follow the first show that has seats
+  if (!list.some((s) => s.showId === sel) || (!userPicked && okList.length && !isOk(list.find((s) => s.showId === sel), p))) {
+    sel = (okList[0] || list[0]).showId; variant = 0;
+  }
 
-function card(s, a) {
-  const best = a.matches[0];
-  const tags = s.notes.map((n) => `<span class="tag ${n === 'IMAX' ? 'imax' : n === 'CINE PRESTIGE' ? 'prestige' : ''}">${n}</span>`).join('');
-  const bestTxt = best
-    ? `<div class="best">Лучшее: ряд <b>${best.num} (${best.row})</b>, места <b>${seatRange(best)}</b> · ${offLabel(best.off)}</div>
-       <div class="alts">${a.matches.length} вариант(ов) · по рядам: ${a.perRow.map((m) => `${m.num}/${m.row}: ${seatRange(m)} (${offLabel(m.off)})`).join(' · ')}</div>`
-    : `<div class="alts">Нет подходящих блоков</div>`;
-  return `<div class="card" id="c-${s.showId}">
-    <div class="card-h"><div><div class="t">${s.time}</div><div class="tags">${tags}</div></div>
-      <div class="loc">${s.location}<br>${s.screen || ''}${s.price ? ' · R' + s.price : ''}</div></div>
-    ${bestTxt}
-    ${hallSvg(s, a)}
-    <div class="card-f">
-      <a href="${BASE}/booking/seatmap/${s.showId}" target="_blank" rel="noopener">Открыть бронирование на сайте →</a>
-      ${s.fetchedAt ? `<span class="age ${s.stale ? 'stale' : ''}" title="${s.stale ? 'Из кэша, обновляется в фоне' : 'Схема зала загружена'}">схема: ${ago(s.fetchedAt)}</span>` : ''}
-    </div>
-  </div>`;
-}
+  const locs = new Set(list.map((s) => s.locationId));
+  const multiLoc = locs.size > 1;
+  const multiHall = new Set(list.map((s) => s.hall)).size > 1;
+  const locShort = (s) => (availability.find((l) => l.id === s.locationId)?.title || s.location).replace(/\s*\(.*\)$/, '');
 
-function ago(t) {
-  const m = Math.round((Date.now() - t) / 60000);
-  return m < 1 ? 'только что' : `${m} мин назад`;
-}
+  // ---- left: days × times ----
+  const byDay = new Map();
+  for (const s of list) (byDay.get(s.date) || byDay.set(s.date, []).get(s.date)).push(s);
+  const days = [...byDay.keys()];
+  const dayOk = (d) => byDay.get(d).some((s) => isOk(s, p));
+  const dayPending = (d) => byDay.get(d).some((s) => !s.seats && !s.error);
+  const hidden = days.filter((d) => !dayOk(d) && !dayPending(d));
+  const collapse = p.onlyOk && hidden.length > 0;
+  const visible = collapse && !showAllDays ? days.filter((d) => !hidden.includes(d)) : days;
+  const hiddenShows = hidden.reduce((n, d) => n + byDay.get(d).length, 0);
 
-// shared cache / upstream health, so it's visible how much load reaches the site
+  let left = `<div class="shows-h"><h2>Сеансы · ${multiLoc ? `${locs.size} ${plural(locs.size, 'кинотеатр', 'кинотеатра', 'кинотеатров')}` : esc(list[0].location)}</h2><span>ряд и места — лучший вариант</span></div>`;
+  if (collapse) {
+    const range = hidden.length > 1 ? dRange(hidden[0], hidden[hidden.length - 1]).replace(' – ', '–') : dShort(hidden[0]);
+    left += `<button type="button" class="collapse" id="toggleDays" aria-expanded="${showAllDays}"><span>${range} · ${hiddenShows} ${plural(hiddenShows, 'сеанс', 'сеанса', 'сеансов')} без подходящих мест</span><span>${showAllDays ? 'Скрыть' : 'Показать'}</span></button>`;
+  }
+  for (const d of visible) {
+    const cells = byDay.get(d).map((s) => {
+      const hall = multiHall && s.hall !== 'regular' ? `<small>${esc(hallShort(s.hall))}</small>` : '';
+      let cls = 'cell', sub, aria;
+      const where = multiLoc ? locShort(s) + ' · ' : '';
+      if (s.error) { sub = where + 'ошибка'; aria = 'схема не загрузилась'; }
+      else if (!s.seats) { cls += ' wait'; sub = where + 'загрузка…'; aria = 'схема загружается'; }
+      else {
+        const a = analyze(s, p), b = a.matches[0];
+        if (b) {
+          cls += ' has';
+          sub = `${where}${b.num}${esc(b.row)} · ${seatRange(b)}${a.matches.length > 1 ? `  +${a.matches.length - 1}` : ''}`;
+          aria = `ряд ${b.num}, места ${seatRange(b)}`;
+        } else { sub = where + 'нет мест'; aria = 'нет подходящих мест'; }
+      }
+      if (s.showId === sel) cls += ' sel';
+      const label = `${dWd(d)} ${dShort(d)}, ${s.time}, ${s.location}${s.hall !== 'regular' ? ' ' + hallShort(s.hall) : ''}: ${aria}`;
+      return `<button type="button" class="${cls}" data-pick="${esc(s.showId)}" aria-pressed="${s.showId === sel}" aria-label="${esc(label)}" title="${esc(label)}"><span class="t">${s.time}${hall}</span><span class="s">${sub}</span></button>`;
+    }).join('');
+    left += `<div class="day"><div class="day-l"><b style="color:${dayOk(d) ? 'var(--text)' : 'var(--muted)'}">${dWd(d)}</b><span>${dShort(d)}</span></div><div class="cells">${cells}</div></div>`;
+  }
+
+  // ---- right: the selected show ----
+  const s = list.find((x) => x.showId === sel);
+  const oi = okList.findIndex((x) => x.showId === sel);
+  const badges = [];
+  const dimFirst = (n) => (/^\dD$/.test(n) ? 1 : 0);
+  for (const n of [...s.notes].sort((x, y) => dimFirst(x) - dimFirst(y))) {
+    const cls = n === 'IMAX' ? 'imax' : n === 'CINE PRESTIGE' ? 'prestige' : /^\dD$/.test(n) ? '' : 'hall';
+    badges.push(`<span class="badge ${cls}">${esc(HALL_SHORT[n] || n)}</span>`);
+  }
+  if (s.screen) badges.push(`<span class="badge">${esc(s.screen)}</span>`);
+  if (s.price) badges.push(`<span class="badge">R${Number(s.price).toFixed(2)}</span>`);
+  const chev = (d) => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E6E8EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  let right = `<div class="d-head"><div><span class="when">${dWd(s.date)}, ${dShort(s.date)} · ${esc(s.location)}</span>
+    <div class="d-time"><span>${s.time}</span><span class="badges">${badges.join('')}</span></div></div>
+    <div class="nav"><button type="button" id="prev" aria-label="Предыдущий сеанс с местами" ${okList.length ? '' : 'disabled'}>${chev('m15 6-6 6 6 6')}</button>
+    <span>${oi < 0 ? '—' : oi + 1} / ${okList.length}</span>
+    <button type="button" id="next" aria-label="Следующий сеанс с местами" ${okList.length ? '' : 'disabled'}>${chev('m9 6 6 6-6 6')}</button></div></div>`;
+
+  const lo = Math.min(p.from, p.to), hi = Math.max(p.from, p.to);
+  const rowsTxt = lo === hi ? `ряду ${lo}` : `рядах ${lo}–${hi}`;
+  if (s.error) right += `<div class="novars">Схему зала не удалось загрузить: ${esc(s.error)}</div>`;
+  else if (!s.seats) right += `<div class="novars">Схема зала загружается…</div>`;
+  else {
+    const a = analyze(s, p);
+    const vi = Math.min(variant, Math.max(0, a.chips.length - 1));
+    const act = a.chips[vi];
+    if (act) {
+      const more = a.matches.length - a.chips.length;
+      right += `<div><div class="answer">Ряд <em>${act.num} (${esc(act.row)})</em>, места <em>${seatRange(act)}</em> <small>· ${longShift(act.off)}</small></div>
+        <div class="vars"><span>Варианты (${a.matches.length}):</span>${a.chips.map((m, i) =>
+          `<button type="button" class="vchip ${i === vi ? 'on' : ''}" data-var="${i}" aria-pressed="${i === vi}"><b>${m.num}${esc(m.row)}</b>${seatRange(m)}<i>${shortShift(m.off)}</i></button>`).join('')}
+        ${more > 0 ? `<span>+ ещё ${more} в других рядах и сдвигах</span>` : ''}</div></div>`;
+    } else {
+      right += `<div class="novars">В ${rowsTxt} нет ${p.n} ${plural(p.n, 'места', 'мест', 'мест')} подряд в пределах ±${p.tol} от центра. Попробуйте соседний сеанс или расширьте ряды.</div>`;
+    }
+    const aria = act ? `Схема зала: ряд ${act.num}, места ${seatRange(act)} свободны` : 'Схема зала: подходящих мест нет';
+    right += `<div class="map" role="img" aria-label="${esc(aria)}">
+      <svg width="520" height="26" viewBox="0 0 520 26" aria-hidden="true" style="max-width:100%"><path d="M10 20 Q260 -4 510 20" fill="none" stroke="#6F7887" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <span class="screen-t">ЭКРАН</span>
+      ${hallSvg(a, act)}
+      <div class="legend">
+        <span><i style="background:#3DDC84"></i>выбранный вариант</span>
+        <span><i style="box-shadow:inset 0 0 0 2px #3DDC84"></i>другие варианты</span>
+        <span><i style="background:#5A6577"></i>свободно</span>
+        <span><i style="background:#232A35;box-shadow:inset 0 0 0 1px #2E3642"></i>занято</span>
+        <span><i style="background:rgba(245,184,61,0.25)"></i>${lo === hi ? `ряд ${lo}` : `ряды ${lo}–${hi}`}</span>
+      </div></div>`;
+  }
+  let fresh = '';
+  if (s.fetchedAt) {
+    const m = Math.round((Date.now() - s.fetchedAt) / 60000);
+    const c = s.stale ? 'var(--accent)' : 'var(--good)';
+    const t = s.stale ? `Схема из кэша, ${m} мин назад — обновляется` : m < 1 ? 'Схема обновлена только что' : `Схема обновлена ${m} мин назад`;
+    fresh = `<span class="fresh" style="color:${c}"><span class="dot" style="background:${c}"></span>${t}</span>`;
+  }
+  right += `<div class="d-foot">${fresh || '<span></span>'}<a class="book" href="${BASE}/booking/seatmap/${encodeURIComponent(s.showId)}" target="_blank" rel="noopener">Забронировать на сайте<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>`;
+
+  // keep focus on the control the user was using across the rebuild
+  const f = document.activeElement;
+  const fKey = f && (f.dataset?.pick ? `[data-pick="${CSS.escape(f.dataset.pick)}"]` : f.dataset?.var ? `[data-var="${f.dataset.var}"]` : f.id && $('results').contains(f) ? '#' + f.id : null);
+  const scroll = $('dayList')?.scrollTop;
+  $('results').innerHTML = `<section class="panel shows" aria-label="Сеансы" id="dayList">${left}</section><section class="panel detail" aria-label="Выбранный сеанс">${right}</section>`;
+  if (scroll) $('dayList').scrollTop = scroll;
+  if (fKey) $('results').querySelector(fKey)?.focus();
+
+  $('prev') && ($('prev').onclick = () => step(-1, okList));
+  $('next') && ($('next').onclick = () => step(1, okList));
+}
+function step(dir, okList) {
+  if (!okList.length) return;
+  let i = okList.findIndex((x) => x.showId === sel);
+  i = i < 0 ? (dir > 0 ? 0 : okList.length - 1) : (i + dir + okList.length) % okList.length;
+  sel = okList[i].showId; userPicked = true; variant = 0;
+  render();
+}
+$('results').onclick = (e) => {
+  const c = e.target.closest('[data-pick]');
+  if (c) {
+    sel = c.dataset.pick; userPicked = true; variant = 0; render();
+    // on narrow screens the columns stack: bring the picked show into view
+    const d = document.querySelector('.detail');
+    if (d && d.getBoundingClientRect().top > window.innerHeight * 0.6) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  const v = e.target.closest('[data-var]');
+  if (v) { variant = +v.dataset.var; render(); return; }
+  if (e.target.closest('#toggleDays')) { showAllDays = !showAllDays; render(); }
+};
+
+// ---------- cache stats ----------
 // polled every 5 s only while the tab is visible; after a failure, back off up to 2 min
 let statsTimer = null, statsDelay = 5000;
 async function refreshStats() {
@@ -445,9 +791,10 @@ async function refreshStats() {
     statsDelay = 5000;
     const el = $('cacheStats');
     el.className = st.pausedForSec ? 'paused' : '';
+    const n = st.seatmaps ?? st.cacheEntries;
     el.textContent = st.pausedForSec
       ? `Сайт попросил притормозить — пауза ${st.pausedForSec} с, показываю кэш`
-      : `Кэш: ${st.cacheEntries} записей · ${st.hitRate}% из кэша · запросов к сайту: ${st.upstream}` +
+      : `Кэш: ${n} ${plural(n, 'схема', 'схемы', 'схем')} · ${st.hitRate}% попаданий · ${st.upstream} ${plural(st.upstream, 'запрос', 'запроса', 'запросов')} к сайту` +
         (st.queued ? ` · в очереди ${st.queued}` : '');
   } catch {
     statsDelay = Math.min(statsDelay * 2, 120000);
@@ -457,73 +804,62 @@ async function refreshStats() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshStats(); });
 refreshStats();
 
-$('overview').onclick = (e) => {
-  const el = e.target.closest('[data-go]');
-  if (!el) return;
-  const card = $('c-' + el.dataset.go);
-  if (!card) return;
-  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  card.classList.add('flash');
-  setTimeout(() => card.classList.remove('flash'), 1600);
-};
-
-for (const id of ['seats', 'rowFrom', 'rowTo', 'tol', 'rowMode', 'wheel', 'onlyOk'])
+// ---------- inputs ----------
+const setSeats = (n) => { seats = Math.min(10, Math.max(1, n)); $('seatsV').textContent = seats; persist(); scheduleRender(); };
+$('dec').onclick = () => setSeats(seats - 1);
+$('inc').onclick = () => setSeats(seats + 1);
+for (const id of ['rowFrom', 'rowTo', 'tol', 'rowMode', 'wheel', 'onlyOk'])
   $(id).addEventListener('input', () => { persist(); scheduleRender(); });
-for (const id of ['format', 'dateFrom', 'dateTo', 'timeFrom', 'timeTo']) $(id).addEventListener('change', persist);
+$('format').addEventListener('change', persist);
+$('movie').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('go').click(); });
 
 // ---------- scan ----------
 $('go').onclick = () => {
   const id = movieId();
-  if (!id) return alert('Не понял ID фильма');
-  if (!selected.size) return alert('Выберите хотя бы один кинотеатр');
+  if (!id) return alert('Не понял ссылку на фильм');
+  if (!selected.size) { $('addBtn').click(); return; }
   persist();
   if (es) es.close();
-  shows = []; expected = 0;
-  $('results').innerHTML = ''; $('overview').innerHTML = '';
-  $('bar').style.width = '0';
-  $('status').textContent = 'Собираю расписание…';
+  shows = []; sel = null; userPicked = false; variant = 0; showAllDays = false;
+  scan = { t0: performance.now(), total: 0, finished: false };
+  $('results').innerHTML = '';
   $('go').disabled = true;
-  const t0 = performance.now();
+  render();
   const q = new URLSearchParams({
     movieId: id, locations: [...selected].join(','), hall: $('format').value,
     dateFrom: $('dateFrom').value, dateTo: $('dateTo').value, timeFrom: $('timeFrom').value, timeTo: $('timeTo').value,
   });
   es = new EventSource('/api/scan?' + q);
+  const finish = (err) => {
+    if (es) es.close();
+    es = null; $('go').disabled = false;
+    scan.finished = true; const t = (performance.now() - scan.t0) / 1000;
+    scan.secs = t < 10 ? fmtN(Math.max(0.1, t).toFixed(1)) : Math.round(t);
+    if (err) scan.error = err;
+    refreshStats();
+    scheduleRender();
+  };
   es.addEventListener('shows', (e) => {
     const d = JSON.parse(e.data);
-    expected = d.total; shows = d.shows;
-    $('status').textContent = `Найдено ${expected} сеансов, загружаю схемы залов…`;
-    if (!expected) finish('Сеансов по фильтрам не найдено');
+    scan.total = d.total; shows = d.shows;
+    if (!d.total) finish();
     scheduleRender();
   });
   es.addEventListener('show', (e) => {
     const s = JSON.parse(e.data);
     const i = shows.findIndex((x) => x.showId === s.showId);
     i >= 0 ? (shows[i] = s) : shows.push(s);
+    rememberTitle(id, s.movie);
     scheduleRender();
   });
-  es.addEventListener('progress', (e) => {
-    const { done, total } = JSON.parse(e.data);
-    $('bar').style.width = (100 * done / total) + '%';
-    $('status').textContent = `Схемы залов: ${done}/${total}`;
-  });
-  const finish = (msg) => { es.close(); es = null; $('go').disabled = false; $('status').textContent = msg; };
-  es.addEventListener('done', () => {
-    const p = params();
-    const ok = shows.filter((s) => s.seats && analyze(s, p).matches.length).length;
-    const stale = shows.filter((s) => s.stale).length;
-    finish(`Готово за ${((performance.now() - t0) / 1000).toFixed(1)} с: ${shows.length} сеансов, с вариантами — ${ok}.` +
-      (stale ? ` ${stale} схем из кэша старше 3 мин (обновляются в фоне).` : '') +
-      ' Места могут уйти — перед покупкой проверяйте на сайте.');
-    refreshStats();
-    $('bar').style.width = '100%';
-  });
+  es.addEventListener('progress', scheduleRender);
+  es.addEventListener('done', () => finish());
   es.addEventListener('fatal', (e) => finish('Ошибка: ' + JSON.parse(e.data).error));
   es.onerror = () => { if (es) finish('Соединение прервано (или сервер занят другими поисками — попробуйте через минуту)'); };
 };
 
 loadMeta().catch(() => {});
-loadCinemas();
+loadCinemas().catch(() => { cinemasLoaded = true; renderFilmInfo(); });
 </script>
 </body>
 </html>
