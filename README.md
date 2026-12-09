@@ -8,6 +8,14 @@ node server.js        # Node 18+, no dependencies
 open http://localhost:5177
 ```
 
+## Deployment
+
+Live at **https://capetown-cinema-seat-selector.up.railway.app** (Railway project `capetown-cinema-seat-selector`).
+
+- Every push to `main` deploys automatically (the Railway service is connected to this repo).
+- A volume is mounted at `/data` and `CACHE_DIR=/data`, so the upstream cache survives restarts and redeploys.
+- Health check: `GET /health`. Cache / upstream state: `GET /api/stats`.
+
 ## Upstream endpoints used (all public, no auth)
 
 | What | Call |
